@@ -1,18 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { MotionConfig, motion } from 'motion/react';
 import {
+  BarChart3,
   Bell,
+  Briefcase,
   Building2,
-  Bus,
-  CheckCircle2,
-  Compass,
-  Home,
-  RefreshCw,
+  Inbox,
+  LayoutGrid,
   RotateCcw,
-  TrendingUp,
-  User,
-  Wallet,
+  UserRound,
 } from 'lucide-react';
 import { GenZipProvider, useGenZip } from './context/GenZipContext';
+import { AppShell, NavItem } from './components/AppShell';
 import { WelcomeDemoScreen } from './components/WelcomeDemoScreen';
 import { YouthHomeView } from './components/youth/YouthHomeView';
 import { HunarExchangeView } from './components/youth/HunarExchangeView';
@@ -22,258 +21,283 @@ import { SafarView } from './components/youth/SafarView';
 import { HisaabView } from './components/youth/HisaabView';
 import { ProfileSettingsView } from './components/youth/ProfileSettingsView';
 import { AdminDashboardView } from './components/admin/AdminDashboardView';
-import { YouthTab } from './types/genzip';
-import { Badge, BrandMark, cx } from './components/ui';
+import { HOME, MODULES } from './lib/modules';
+import { duration, ease } from './lib/motion';
+import type { AdminTab, AppNotification, YouthTab } from './types/genzip';
+import {
+  Avatar,
+  Button,
+  IconButton,
+  Popover,
+  SegmentedControl,
+  Sheet,
+  Toast,
+  cx,
+  useMediaQuery,
+} from './components/ui';
 
-function GenZipShell() {
-  const {
-    mode,
-    setMode,
-    youthTab,
-    setYouthTab,
-    youth,
-    notifications,
-    markAllNotificationsRead,
-    resetDemoData,
-    toastMessage,
-  } = useGenZip();
+const YOUTH_NAV: NavItem<YouthTab>[] = [
+  { id: HOME.tab, label: HOME.label, icon: HOME.icon },
+  ...MODULES.map((m) => ({
+    id: m.tab,
+    label: m.label,
+    urdu: m.urdu,
+    icon: m.icon,
+    // Five tabs fit a phone; Safar is reached from Home there.
+    desktopOnly: m.tab === 'safar',
+  })),
+];
 
-  const [notifOpen, setNotifOpen] = useState(false);
+const ADMIN_NAV: NavItem<AdminTab>[] = [
+  { id: 'overview', label: 'Overview', icon: LayoutGrid },
+  { id: 'organisations', label: 'Organisations', shortLabel: 'Orgs', icon: Building2 },
+  { id: 'projects', label: 'Projects', icon: Briefcase },
+  { id: 'applications', label: 'Applications', shortLabel: 'Applicants', icon: Inbox },
+  { id: 'analytics', label: 'Impact & KPIs', shortLabel: 'KPIs', icon: BarChart3 },
+];
 
-  if (mode === 'welcome') {
-    return <WelcomeDemoScreen />;
+function YouthPage({ tab }: { tab: YouthTab }) {
+  switch (tab) {
+    case 'explore':
+      return <PehlaQadamView />;
+    case 'hunar':
+      return <HunarExchangeView />;
+    case 'journey':
+      return <AglaQadamView />;
+    case 'safar':
+      return <SafarView />;
+    case 'hisaab':
+      return <HisaabView />;
+    case 'profile':
+      return <ProfileSettingsView />;
+    default:
+      return <YouthHomeView />;
   }
+}
 
+/* ------------------------------- Notifications ------------------------------ */
+
+function NotificationList({ items, unread }: { items: AppNotification[]; unread: Set<string> }) {
+  if (items.length === 0) {
+    return <p className="px-5 py-8 text-center text-sm text-muted">Nothing new.</p>;
+  }
+  return (
+    <ul className="divide-y divide-line">
+      {items.map((n) => (
+        <li key={n.id} className="flex gap-3 px-5 py-3.5">
+          <span
+            aria-hidden
+            className={cx('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', unread.has(n.id) ? 'bg-accent' : 'bg-transparent')}
+          />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-sm font-medium">{n.title}</span>
+              <span className="shrink-0 text-xs text-faint">{n.time}</span>
+            </div>
+            <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{n.message}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Notifications({ isDesktop }: { isDesktop: boolean }) {
+  const { notifications, markAllNotificationsRead } = useGenZip();
+  const [open, setOpen] = useState(false);
+  // Remember which were unread when the panel opened, so their dots stay
+  // visible while it is open even though they are now marked read.
+  const [unreadAtOpen, setUnreadAtOpen] = useState<Set<string>>(new Set());
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const bottomNavItems: { id: YouthTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'explore', label: 'Explore', icon: Compass },
-    { id: 'hunar', label: 'Hunar', icon: RefreshCw },
-    { id: 'journey', label: 'My Journey', icon: TrendingUp },
-    { id: 'hisaab', label: 'Hisaab', icon: Wallet },
-  ];
-  // Desktop has room for Safar too; on mobile it is reached from Home.
-  const desktopNavItems = [...bottomNavItems, { id: 'safar' as const, label: 'Safar', icon: Bus }];
-
-  const renderYouthPage = () => {
-    switch (youthTab) {
-      case 'explore':
-        return <PehlaQadamView />;
-      case 'hunar':
-        return <HunarExchangeView />;
-      case 'journey':
-        return <AglaQadamView />;
-      case 'safar':
-        return <SafarView />;
-      case 'hisaab':
-        return <HisaabView />;
-      case 'profile':
-        return <ProfileSettingsView />;
-      default:
-        return <YouthHomeView />;
+  const toggle = () => {
+    if (!open) {
+      setUnreadAtOpen(new Set(notifications.filter((n) => !n.read).map((n) => n.id)));
+      markAllNotificationsRead();
     }
+    setOpen((o) => !o);
   };
 
+  const button = (
+    <IconButton label="Notifications" badge={unreadCount} onClick={toggle} aria-expanded={open}>
+      <Bell className="h-[18px] w-[18px]" strokeWidth={1.75} />
+    </IconButton>
+  );
+
+  if (isDesktop) {
+    return (
+      <div className="relative">
+        {button}
+        <Popover open={open} onClose={() => setOpen(false)} className="w-[380px] overflow-hidden">
+          <div className="border-b border-line px-5 py-3.5 text-sm font-semibold">Notifications</div>
+          <div className="max-h-[420px] overflow-y-auto">
+            <NotificationList items={notifications} unread={unreadAtOpen} />
+          </div>
+        </Popover>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-canvas pb-24 text-ink md:pb-10">
-      {/* Persistent Top Application Bar */}
-      <header className="sticky top-0 z-40 border-b border-primary-soft/40 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          {/* Brand */}
-          <button
-            onClick={() => setMode('welcome')}
-            className="flex items-center gap-3 text-left"
-            title="Return to Demo Welcome Screen"
-          >
-            <BrandMark />
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-display text-lg font-extrabold tracking-tight text-ink">
-                  GenZip
-                </span>
-                <Badge size="xs">
-                  Level Up at 18
-                </Badge>
-              </div>
-              <p className="text-[11px] font-medium text-ink/65">
-                JazzWorld × FAST-NUCES · Demo Mode
-              </p>
-            </div>
-          </button>
+    <>
+      {button}
+      <Sheet open={open} onClose={() => setOpen(false)} title="Notifications">
+        <div className="-mx-5">
+          <NotificationList items={notifications} unread={unreadAtOpen} />
+        </div>
+      </Sheet>
+    </>
+  );
+}
 
-          {/* Desktop Navigation Links for Youth */}
-          {mode === 'youth' && (
-            <nav className="hidden items-center gap-1 rounded-xl bg-canvas p-1 md:flex">
-              {desktopNavItems.map((item) => {
-                const Icon = item.icon;
-                const active = youthTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setYouthTab(item.id)}
-                    aria-current={active ? 'page' : undefined}
-                    className={cx(
-                      'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition',
-                      active ? 'bg-primary text-white shadow-xs' : 'text-ink/75 hover:text-ink'
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          )}
+/* ----------------------------------- Shell ---------------------------------- */
 
-          {/* Right Controls: Experience Switcher + Notifications + Profile + Reset */}
-          <div className="flex items-center gap-2">
-            {/* Experience Switcher */}
-            <div className="flex items-center rounded-xl bg-canvas p-1 ring-1 ring-primary-soft/40">
-              <button
-                onClick={() => setMode('youth')}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
-                  mode === 'youth'
-                    ? 'bg-primary text-white'
-                    : 'text-ink/70 hover:text-ink'
-                }`}
-              >
-                <User className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Youth App</span>
-              </button>
-              <button
-                onClick={() => setMode('admin')}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
-                  mode === 'admin'
-                    ? 'bg-ink text-accent'
-                    : 'text-ink/70 hover:text-ink'
-                }`}
-              >
-                <Building2 className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Org / Admin</span>
-              </button>
-            </div>
+function ModeSwitch() {
+  const { mode, setMode } = useGenZip();
+  return (
+    <SegmentedControl
+      label="Demo view"
+      block
+      value={mode === 'admin' ? 'admin' : 'youth'}
+      onChange={(v) => setMode(v)}
+      options={[
+        { value: 'youth', label: 'Youth' },
+        { value: 'admin', label: 'Organisation' },
+      ]}
+    />
+  );
+}
 
-            {/* Notification Centre */}
-            {mode === 'youth' && (
-              <div className="relative">
-                <button
-                  onClick={() => {
-                    setNotifOpen((o) => !o);
-                    if (!notifOpen) markAllNotificationsRead();
-                  }}
-                  aria-label="Notifications"
-                  className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-primary-soft/50 bg-white text-ink hover:bg-canvas"
-                >
-                  <Bell className="h-4 w-4 text-primary" />
-                  {unreadCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-extrabold text-ink">
-                      {unreadCount}
-                    </span>
-                  )}
-                </button>
+function GenZipShell() {
+  const { mode, setMode, youthTab, setYouthTab, adminTab, setAdminTab, youth, resetDemoData, toastMessage } =
+    useGenZip();
+  const isDesktop = useMediaQuery('(min-width: 768px)');
 
-                {notifOpen && (
-                  <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-primary-soft/50 bg-white p-4 shadow-xl">
-                    <div className="flex items-center justify-between">
-                      <span className="font-display text-sm font-bold text-ink">
-                        Notification Centre
-                      </span>
-                      <button
-                        onClick={() => setNotifOpen(false)}
-                        className="text-xs font-semibold text-primary"
-                      >
-                        Close
-                      </button>
-                    </div>
-                    <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
-                      {notifications.map((n) => (
-                        <div key={n.id} className="rounded-xl bg-canvas p-2.5 text-xs">
-                          <div className="flex justify-between font-bold text-ink">
-                            <span>{n.title}</span>
-                            <span className="text-[10px] font-normal text-ink/55">
-                              {n.time}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-ink/75">{n.message}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
+  const pageKey = mode === 'admin' ? `admin-${adminTab}` : `youth-${youthTab}`;
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0 });
+  }, [pageKey]);
 
-            {/* Profile Button */}
-            {mode === 'youth' && (
-              <button
-                onClick={() => setYouthTab('profile')}
-                title="Profile & Account Settings"
-                className={`flex h-9 w-9 items-center justify-center rounded-xl font-display text-xs font-extrabold transition ${
-                  youthTab === 'profile'
-                    ? 'bg-primary text-white ring-2 ring-accent'
-                    : 'bg-ink text-accent hover:bg-primary hover:text-white'
-                }`}
-              >
-                {youth.avatarInitials}
-              </button>
-            )}
+  if (mode === 'welcome') {
+    return (
+      <>
+        <WelcomeDemoScreen />
+        <Toast message={toastMessage} />
+      </>
+    );
+  }
 
-            {/* Reset Demo Data */}
+  const resetButton = (
+    <IconButton label="Reset demo data" onClick={resetDemoData}>
+      <RotateCcw className="h-4 w-4" strokeWidth={1.75} />
+    </IconButton>
+  );
+
+  const page = (
+    <motion.div
+      key={pageKey}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: duration.base, ease: ease.out }}
+    >
+      {mode === 'admin' ? <AdminDashboardView /> : <YouthPage tab={youthTab} />}
+    </motion.div>
+  );
+
+  if (mode === 'admin') {
+    return (
+      <>
+        <AppShell
+          area="Organisation"
+          nav={ADMIN_NAV}
+          active={adminTab}
+          onNavigate={setAdminTab}
+          onHome={() => setMode('welcome')}
+          toolbar={resetButton}
+          mobileToolbar={
+            <Button variant="secondary" size="sm" onClick={() => setMode('youth')}>
+              Youth app
+            </Button>
+          }
+          sidebarFooter={<ModeSwitch />}
+        >
+          {page}
+        </AppShell>
+        <Toast message={toastMessage} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <AppShell
+        area="Youth app"
+        nav={YOUTH_NAV}
+        active={youthTab}
+        pageLabel={youthTab === 'profile' ? 'Profile' : undefined}
+        onNavigate={setYouthTab}
+        onHome={() => setMode('welcome')}
+        toolbar={
+          <>
+            {isDesktop && <Notifications isDesktop />}
+            {resetButton}
+          </>
+        }
+        mobileToolbar={
+          <>
+            {!isDesktop && <Notifications isDesktop={false} />}
             <button
-              onClick={resetDemoData}
-              title="Reset Demo Data"
-              className="inline-flex h-9 items-center gap-1 rounded-xl border border-primary-soft/50 bg-white px-2.5 text-xs font-semibold text-ink hover:bg-canvas"
+              type="button"
+              onClick={() => setYouthTab('profile')}
+              aria-label="Profile"
+              className="ml-1 rounded-full"
             >
-              <RotateCcw className="h-3.5 w-3.5 text-primary" />
-              <span className="hidden lg:inline">Reset</span>
+              <Avatar initials={youth.avatarInitials} size="sm" />
+            </button>
+          </>
+        }
+        sidebarFooter={
+          <div className="space-y-3">
+            <ModeSwitch />
+            <button
+              type="button"
+              onClick={() => setYouthTab('profile')}
+              aria-current={youthTab === 'profile' ? 'page' : undefined}
+              className={cx(
+                'flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors duration-150',
+                youthTab === 'profile' ? 'bg-surface ring-1 ring-line' : 'hover:bg-subtle/70'
+              )}
+            >
+              <Avatar initials={youth.avatarInitials} size="sm" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{youth.fullName}</span>
+                <span className="block truncate text-xs text-muted">
+                  {youth.age} · {youth.city}
+                </span>
+              </span>
+              <UserRound className="h-4 w-4 shrink-0 text-faint" strokeWidth={1.75} />
             </button>
           </div>
-        </div>
-      </header>
-
-      {/* Main Content Container */}
-      <main className="mx-auto max-w-7xl px-4 py-6">
-        {mode === 'youth' ? renderYouthPage() : <AdminDashboardView />}
-      </main>
-
-      {/* Persistent Mobile Bottom Navigation Bar (5 Tabs per Spec) */}
-      {mode === 'youth' && (
-        <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-primary-soft/50 bg-white/95 px-1 py-1.5 backdrop-blur-md md:hidden">
-          {bottomNavItems.map((item) => {
-            const Icon = item.icon;
-            const active = youthTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setYouthTab(item.id)}
-                className={`flex flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] font-bold transition ${
-                  active ? 'text-primary' : 'text-ink/60'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      )}
-
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-20 right-4 z-50 flex max-w-sm items-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs font-semibold text-white shadow-2xl ring-1 ring-primary-soft/40 md:bottom-5">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-    </div>
+        }
+      >
+        {page}
+      </AppShell>
+      <Toast message={toastMessage} />
+    </>
   );
 }
 
 export default function App() {
   return (
-    <GenZipProvider>
-      <GenZipShell />
-    </GenZipProvider>
+    <MotionConfig reducedMotion="user">
+      <GenZipProvider>
+        <GenZipShell />
+      </GenZipProvider>
+    </MotionConfig>
   );
 }

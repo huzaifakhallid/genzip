@@ -1,14 +1,37 @@
-// Shared UI building blocks. Colours and fonts come from the tokens in src/index.css.
+// Shared UI building blocks. Colours and fonts come from the tokens in src/index.css;
+// animation timing comes from src/lib/motion.ts.
 export { cx } from './cx';
-export { Button, TextButton, buttonClass } from './Button';
+export { Button, IconButton, LinkButton } from './Button';
 export type { ButtonVariant, ButtonSize } from './Button';
-export { Badge, statusTone, statusClass } from './Badge';
-export type { BadgeTone, BadgeSize } from './Badge';
-export { Card, CardButton, CardHeader, CardTitle, StatCard, cardClass } from './Card';
-export { HeroSurface, PageHero, HeroStat, HeroAside } from './Hero';
-export { Field, Input, Select, Textarea, SearchInput, RangeInput } from './Form';
-export { Tabs, Chip, ChipGroup } from './Tabs';
-export type { TabItem } from './Tabs';
-export { Notice, EmptyState, ProgressBar } from './Feedback';
-export { Modal } from './Modal';
-export { BrandMark } from './BrandMark';
+export { Status, Tag, applicationTone } from './Status';
+export type { Tone, TagTone } from './Status';
+export {
+  Avatar,
+  DefinitionList,
+  EmptyState,
+  List,
+  Page,
+  PageHeader,
+  Panel,
+  Row,
+  Section,
+  Stat,
+  StatGroup,
+  Urdu,
+  Wordmark,
+} from './Layout';
+export {
+  Chip,
+  ChipGroup,
+  Field,
+  Input,
+  SearchInput,
+  SegmentedControl,
+  Select,
+  Slider,
+  Switch,
+  Textarea,
+} from './Controls';
+export type { SegmentOption } from './Controls';
+export { Popover, Sheet, Toast, useMediaQuery } from './Overlay';
+export { AnimatedNumber, ProgressBar, SplitBar, Table, Td, Th } from './Data';

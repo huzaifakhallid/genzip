@@ -1,228 +1,209 @@
 import React from 'react';
-import { Award, CheckCircle2, Lock, Sparkles, Star } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Award, Check, Lock, Star } from 'lucide-react';
 import { useGenZip } from '../../context/GenZipContext';
 import { PROGRESSION_OPPORTUNITIES } from '../../data/mockData';
+import { computePathway } from '../../lib/pathway';
+import { duration, ease, fadeUp } from '../../lib/motion';
 import {
-  Badge,
   Button,
-  Card,
-  CardHeader,
-  CardTitle,
   EmptyState,
-  PageHero,
-  StatCard,
-  TextButton,
+  LinkButton,
+  List,
+  Page,
+  PageHeader,
+  Panel,
+  Row,
+  Section,
+  Stat,
+  StatGroup,
+  Status,
+  Tag,
   cx,
 } from '../ui';
 
-export function AglaQadamView() {
-  const { youth, projects, applications, setYouthTab, showToast } = useGenZip();
-
-  const myApps = applications.filter((a) => a.applicantId === youth.id);
-  const completedApps = myApps.filter((a) => a.status === 'Completed');
-  const ongoingApps = myApps.filter((a) =>
-    ['Shortlisted', 'Accepted', 'Applied', 'Under Review'].includes(a.status)
-  );
-
-  const ratedApps = completedApps.filter((a) => typeof a.employerRating === 'number');
-  const avgRating =
-    ratedApps.length > 0
-      ? Number(
-          (
-            ratedApps.reduce((acc, a) => acc + (a.employerRating || 0), 0) /
-            ratedApps.length
-          ).toFixed(1)
-        )
-      : 0;
-
-  const performanceScore = Math.min(100, Math.round(avgRating * 18 + completedApps.length * 8));
-
-  const pathwaySteps = [
-    { label: 'First Project', done: myApps.length > 0 },
-    { label: 'Project Completed', done: completedApps.length >= 1 },
-    { label: 'Verified Experience', done: completedApps.length >= 1 && youth.portfolio.length >= 1 },
-    { label: 'Repeat Projects', done: completedApps.length >= 1 && avgRating >= 4.5 },
-    { label: 'Part-Time Opportunity', done: completedApps.length >= 2 && avgRating >= 4.7 },
-  ];
-
+function Stepper({ steps, current }: { steps: { label: string; done: boolean }[]; current: number }) {
   return (
-    <div className="space-y-6">
-      <PageHero
-        eyebrow="Module 3 · Agla Qadam"
-        title="Your next opportunity starts here."
-        description="Strong project performance builds verified work history and unlocks repeat projects and verified part-time roles."
-      >
-        {/* Visual Career Pathway */}
-        <div className="mt-6 grid gap-2 sm:grid-cols-5">
-          {pathwaySteps.map((step, idx) => (
-            <div
-              key={step.label}
+    <ol className="relative">
+      {steps.map((s, i) => {
+        const active = i === current;
+        const last = i === steps.length - 1;
+        return (
+          <motion.li
+            key={s.label}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: duration.slow, ease: ease.out, delay: 0.1 + i * 0.06 }}
+            className="relative flex gap-4 pb-6 last:pb-0"
+          >
+            {!last && (
+              <span
+                aria-hidden
+                className={cx('absolute left-[11px] top-7 bottom-1 w-px', s.done ? 'bg-ink' : 'bg-line')}
+              />
+            )}
+            <span
               className={cx(
-                'rounded-2xl border p-3 text-xs transition',
-                step.done ? 'border-accent bg-white/15 text-white' : 'border-white/15 bg-white/5 text-primary-soft'
+                'relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border',
+                s.done && 'border-ink bg-ink text-white',
+                active && 'border-ink bg-accent',
+                !s.done && !active && 'border-line-strong bg-surface'
               )}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider">Stage {idx + 1}</span>
-                {step.done ? (
-                  <CheckCircle2 className="h-4 w-4 text-accent" />
-                ) : (
-                  <Lock className="h-3.5 w-3.5 opacity-60" />
-                )}
-              </div>
-              <div className="mt-1.5 font-display text-sm font-bold">{step.label}</div>
-            </div>
-          ))}
-        </div>
-      </PageHero>
-
-      {/* Performance Summary Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard label="Completed Projects" value={completedApps.length} />
-        <StatCard label="Ongoing Applications" value={ongoingApps.length} valueClassName="text-primary" />
-        <StatCard
-          label="Employer Rating"
-          value={
-            <span className="flex items-center gap-1">
-              {avgRating > 0 ? avgRating : '—'}
-              <Star className="h-5 w-5 fill-accent text-accent" />
+              {s.done && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
             </span>
-          }
-        />
-        <StatCard
-          label="Performance Score"
-          value={completedApps.length > 0 ? `${performanceScore}/100` : '—'}
-          valueClassName="text-primary"
-        />
-      </div>
+            <div className="pt-0.5">
+              <div className={cx('text-sm', s.done || active ? 'font-medium text-ink' : 'text-faint')}>{s.label}</div>
+              {active && <div className="mt-0.5 text-[13px] text-muted">You are here</div>}
+            </div>
+          </motion.li>
+        );
+      })}
+    </ol>
+  );
+}
 
-      {/* Unlocked & Locked Progression Opportunities */}
-      <div>
-        <CardTitle className="mb-3">Repeat Projects & Part-Time Opportunities</CardTitle>
-        <div className="grid gap-4 md:grid-cols-3">
-          {PROGRESSION_OPPORTUNITIES.map((offer) => {
-            const unlocked =
-              completedApps.length >= offer.requiresCompletedCount &&
-              avgRating >= offer.requiresMinRating;
+export function AglaQadamView() {
+  const { youth, projects, applications, setYouthTab, showToast } = useGenZip();
+  const { mine, completed, avgRating, steps, current, performanceScore } = computePathway(youth, applications);
+  const ongoing = mine.filter((a) => ['Applied', 'Under Review', 'Shortlisted', 'Accepted'].includes(a.status));
 
-            return (
-              <div
-                key={offer.id}
-                className={cx(
-                  'flex flex-col justify-between rounded-2xl border p-5 shadow-sm',
-                  unlocked ? 'border-primary bg-white' : 'border-primary-soft/40 bg-white/75 opacity-85'
-                )}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge tone="brand">{offer.type}</Badge>
-                    {unlocked ? (
-                      <Badge icon={<Sparkles className="h-3 w-3" />}>Unlocked</Badge>
-                    ) : (
-                      <Badge tone="muted" icon={<Lock className="h-3 w-3" />}>
-                        Locked
-                      </Badge>
-                    )}
-                  </div>
-                  <h4 className="mt-3 font-display text-base font-bold text-ink">{offer.title}</h4>
-                  <div className="mt-1 text-xs font-medium text-ink/70">
-                    {offer.organisationName} · {offer.arrangement}
-                  </div>
-                  <div className="mt-2 font-display text-sm font-extrabold text-primary">
-                    {offer.paymentSummary}
-                  </div>
-                  <div className="mt-1 text-xs text-ink/65">{offer.durationOrHours}</div>
-                </div>
+  return (
+    <Page>
+      <PageHeader
+        title="Agla Qadam"
+        urdu="اگلا قدم"
+        description="Good work builds a verified record. Strong ratings unlock repeat projects and part-time roles with the same partners."
+      />
 
-                <div className="mt-4 border-t border-primary-soft/30 pt-3">
-                  {unlocked ? (
-                    <Button
-                      className="w-full"
-                      onClick={() => showToast(`Priority interest submitted for "${offer.title}"!`)}
-                    >
-                      Apply with Verified Track Record
-                    </Button>
-                  ) : (
-                    <div className="text-[11px] font-medium text-ink/70">
-                      Unlock rule: <strong>{offer.unlockRequirement}</strong>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Project History & Employer Feedback + Achievements */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader
-            title="Project History & Employer Feedback"
-            action={<TextButton onClick={() => setYouthTab('explore')}>Find Projects →</TextButton>}
+      <motion.div variants={fadeUp}>
+        <StatGroup columns={4}>
+          <Stat label="Projects completed" value={completed.length} />
+          <Stat
+            label="Average rating"
+            value={avgRating > 0 ? avgRating.toFixed(1) : '—'}
+            sub={avgRating > 0 ? 'Out of 5' : 'No ratings yet'}
           />
-          <div className="mt-3 space-y-3">
-            {completedApps.length === 0 ? (
-              <EmptyState>
-                Complete a project in Pehla Qadam to view employer ratings and feedback here.
-              </EmptyState>
-            ) : (
-              completedApps.map((app) => {
+          <Stat label="In progress" value={ongoing.length} sub="Applied to accepted" />
+          <Stat label="Performance score" value={completed.length > 0 ? performanceScore : '—'} sub="Out of 100" />
+        </StatGroup>
+      </motion.div>
+
+      <div className="grid gap-8 sm:gap-10 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <Section title="Pathway">
+          <Panel padded>
+            <Stepper steps={steps} current={current} />
+          </Panel>
+        </Section>
+
+        <Section title="What's unlocked" description="Offers open up when you meet their rule.">
+          <Panel>
+            <List>
+              {PROGRESSION_OPPORTUNITIES.map((offer) => {
+                const unlocked = completed.length >= offer.requiresCompletedCount && avgRating >= offer.requiresMinRating;
+                return (
+                  <Row
+                    key={offer.id}
+                    title={offer.title}
+                    meta={`${offer.organisationName} · ${offer.type} · ${offer.arrangement}`}
+                    trailing={
+                      unlocked ? (
+                        <Button size="sm" onClick={() => showToast(`Interest sent for "${offer.title}"`)}>
+                          Express interest
+                        </Button>
+                      ) : (
+                        <Lock className="h-4 w-4 text-faint" strokeWidth={1.75} aria-label="Locked" />
+                      )
+                    }
+                  >
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]">
+                      <span className="font-medium">{offer.paymentSummary}</span>
+                      <span className="text-muted">{offer.durationOrHours}</span>
+                    </div>
+                    {!unlocked && <p className="mt-1.5 text-[13px] text-faint">Unlocks with: {offer.unlockRequirement}</p>}
+                  </Row>
+                );
+              })}
+            </List>
+          </Panel>
+        </Section>
+      </div>
+
+      <Section
+        title="Work history"
+        description="Ratings and feedback from employers."
+        action={<LinkButton onClick={() => setYouthTab('explore')}>Find projects</LinkButton>}
+      >
+        <Panel>
+          {completed.length === 0 ? (
+            <EmptyState>Finish a project in Pehla Qadam and its rating and feedback will show here.</EmptyState>
+          ) : (
+            <List>
+              {completed.map((app) => {
                 const proj = projects.find((p) => p.id === app.projectId);
                 return (
-                  <div key={app.id} className="rounded-xl border border-primary-soft/35 bg-canvas p-4 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-sm font-bold text-ink">
-                        {proj?.title || 'Completed Project'}
-                      </span>
-                      <Badge size="md" icon={<Star className="h-3 w-3 fill-ink" />}>
-                        {app.employerRating || 4.8}
-                      </Badge>
-                    </div>
-                    <div className="mt-0.5 font-medium text-primary">
-                      {proj?.organisationName} · {app.appliedDate}
-                    </div>
+                  <Row
+                    key={app.id}
+                    title={proj?.title ?? 'Completed project'}
+                    meta={`${proj?.organisationName ?? ''} · ${app.appliedDate}`}
+                    trailing={
+                      app.employerRating ? (
+                        <span className="tabular inline-flex items-center gap-1 text-sm font-medium">
+                          <Star className="h-3.5 w-3.5 fill-accent text-accent" />
+                          {app.employerRating.toFixed(1)}
+                        </span>
+                      ) : (
+                        <Status tone="positive">Completed</Status>
+                      )
+                    }
+                  >
                     {app.employerFeedback && (
-                      <p className="mt-2 italic text-ink/80">“{app.employerFeedback}”</p>
+                      <p className="mt-2 text-[13px] leading-relaxed text-muted">“{app.employerFeedback}”</p>
                     )}
-                  </div>
+                  </Row>
                 );
-              })
-            )}
-          </div>
-        </Card>
+              })}
+            </List>
+          )}
+        </Panel>
+      </Section>
 
-        {/* Achievement Badges & Skills Acquired */}
-        <Card className="space-y-4">
-          <div>
-            <CardTitle>Achievement Badges</CardTitle>
-            <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-              {youth.achievements.map((badge) => (
-                <div key={badge.id} className="rounded-xl border border-primary-soft/35 bg-canvas p-3 text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-ink">
-                    <Award className="h-4 w-4 text-primary" />
-                    <span>{badge.title}</span>
-                  </div>
-                  <p className="mt-1 text-ink/75">{badge.description}</p>
-                </div>
+      <div className="grid gap-8 sm:gap-10 lg:grid-cols-2">
+        <Section title="Badges">
+          <Panel>
+            <List>
+              {youth.achievements.map((b) => (
+                <Row
+                  key={b.id}
+                  leading={
+                    <span
+                      className={cx(
+                        'flex h-9 w-9 items-center justify-center rounded-full',
+                        b.unlocked ? 'bg-accent-soft text-ink' : 'bg-subtle text-faint'
+                      )}
+                    >
+                      <Award className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                    </span>
+                  }
+                  title={<span className={b.unlocked ? undefined : 'text-muted'}>{b.title}</span>}
+                  meta={b.description}
+                  trailing={b.unlocked && b.unlockedAt ? <span className="text-xs text-faint">{b.unlockedAt}</span> : undefined}
+                />
+              ))}
+            </List>
+          </Panel>
+        </Section>
+
+        <Section title="Verified skills" description={`${youth.skillsAcquired.length} learned through swaps and projects`}>
+          <Panel padded>
+            <div className="flex flex-wrap gap-1.5">
+              {youth.skillsAcquired.map((s) => (
+                <Tag key={s}>{s}</Tag>
               ))}
             </div>
-          </div>
-
-          <div>
-            <h4 className="font-display text-sm font-bold text-ink">
-              Verified Skills Acquired ({youth.skillsAcquired.length})
-            </h4>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {youth.skillsAcquired.map((skill) => (
-                <Badge key={skill} tone="ink" size="lg">
-                  {skill}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        </Card>
+          </Panel>
+        </Section>
       </div>
-    </div>
+    </Page>
   );
 }

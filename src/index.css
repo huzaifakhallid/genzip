@@ -1,30 +1,128 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. Every colour and font in the app comes from here, as Tailwind
- * utilities (bg-primary, text-ink/70, border-primary-soft/40, font-display, ...).
- * Change a value here to restyle the whole app.
+ * Design tokens: "calm utility".
+ * Warm paper background, near-black ink, one saffron accent used sparingly,
+ * and green/red reserved for money and status. Every colour, font and shadow
+ * in the app comes from here as a Tailwind utility (bg-paper, text-muted,
+ * border-line, shadow-float, ...).
  */
 @theme {
-  --color-primary: #5932D5;      /* brand purple: actions, links, highlights */
-  --color-primary-soft: #B9A2F4; /* lavender: borders, muted text on dark */
-  --color-accent: #F9D84F;       /* yellow: badges, emphasis */
-  --color-ink: #211936;          /* plum: body text, dark surfaces */
-  --color-ink-soft: #34216B;     /* mid-point in dark gradients */
-  --color-canvas: #F5F2FC;       /* page background, subtle fills */
+  --color-paper: #F6F4EF;        /* page background */
+  --color-surface: #FFFFFF;      /* panels, inputs */
+  --color-subtle: #EFECE5;       /* hover fills, tracks, quiet tags */
+  --color-line: #E6E1D6;         /* hairline borders and dividers */
+  --color-line-strong: #D3CCBD;  /* input borders, emphasised dividers */
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --color-ink: #1B1A16;          /* primary text, primary buttons */
+  --color-muted: #6B665C;        /* secondary text */
+  --color-faint: #9A9488;        /* tertiary text, placeholders */
+
+  --color-accent: #F2C230;       /* saffron: the GenZip signature, used sparingly */
+  --color-accent-soft: #FBF0C9;
+
+  --color-positive: #1D7348;     /* money in, success, eligible */
+  --color-positive-soft: #E3F1E8;
+  --color-negative: #B42318;     /* errors, destructive */
+  --color-negative-soft: #FBE9E7;
+
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-urdu: 'Noto Nastaliq Urdu', serif;
+
+  --shadow-float: 0 1px 2px rgb(27 26 22 / 0.06), 0 12px 32px -8px rgb(27 26 22 / 0.18);
+  --shadow-raise: 0 1px 2px rgb(27 26 22 / 0.06);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
     font-family: var(--font-sans);
-    background-color: var(--color-canvas);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
     color: var(--color-ink);
   }
 
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: 6px;
   }
+
+  /* Range inputs: thin track, solid thumb. */
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 20px;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--color-ink) 0 var(--fill, 0%),
+      var(--color-line) var(--fill, 0%) 100%
+    );
+  }
+  input[type='range']::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-line);
+  }
+  input[type='range']::-moz-range-progress {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-ink);
+  }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    margin-top: -8px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    box-shadow: var(--shadow-raise);
+    transition: transform 160ms var(--ease-out-quint);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+  }
+  input[type='range']:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
 }

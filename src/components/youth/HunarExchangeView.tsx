@@ -1,412 +1,311 @@
 import React, { useState } from 'react';
-import { Award, BookOpen, CheckCircle2, MapPin, Plus, Send, XCircle } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { BadgeCheck, Plus } from 'lucide-react';
 import { useGenZip } from '../../context/GenZipContext';
 import { SKILL_CATEGORIES } from '../../data/mockData';
+import { fadeUp } from '../../lib/motion';
+import type { HunarExchangeItem } from '../../types/genzip';
 import {
-  Badge,
+  Avatar,
   Button,
-  Card,
-  CardHeader,
-  CardTitle,
-  Chip,
+  ChipGroup,
   EmptyState,
   Field,
-  HeroStat,
   Input,
-  Modal,
-  PageHero,
+  List,
+  Page,
+  PageHeader,
+  Panel,
+  Row,
   SearchInput,
+  Section,
+  SegmentedControl,
   Select,
-  Tabs,
+  Sheet,
+  Stat,
+  StatGroup,
+  Status,
+  Tag,
 } from '../ui';
 
-type HunarSubTab = 'browse' | 'manage' | 'portfolio';
+type HunarView = 'browse' | 'requests' | 'portfolio';
 
-export function HunarExchangeView() {
-  const {
-    youth,
-    exchanges,
-    requestExchange,
-    acceptIncomingExchange,
-    declineIncomingExchange,
-    completeExchange,
-    createExchangeListing,
-  } = useGenZip();
+function initials(name: string) {
+  return name
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [activeSubTab, setActiveSubTab] = useState<HunarSubTab>('browse');
-  const [showListModal, setShowListModal] = useState(false);
+function ExchangeActions({ ex }: { ex: HunarExchangeItem }) {
+  const { requestExchange, acceptIncomingExchange, declineIncomingExchange, completeExchange } = useGenZip();
+  switch (ex.status) {
+    case 'Available':
+      return (
+        <Button size="sm" variant="secondary" onClick={() => requestExchange(ex.id)}>
+          Request
+        </Button>
+      );
+    case 'Requested':
+      return (
+        <>
+          <span className="hidden sm:block">
+            <Status tone="warning">Requested</Status>
+          </span>
+          <Button size="sm" variant="ghost" onClick={() => acceptIncomingExchange(ex.id)} title="Demo: pretend the peer accepted">
+            Simulate accept
+          </Button>
+        </>
+      );
+    case 'Incoming':
+      return (
+        <>
+          <Button size="sm" variant="ghost" onClick={() => declineIncomingExchange(ex.id)}>
+            Decline
+          </Button>
+          <Button size="sm" onClick={() => acceptIncomingExchange(ex.id)}>
+            Accept
+          </Button>
+        </>
+      );
+    case 'Ongoing':
+      return (
+        <Button size="sm" onClick={() => completeExchange(ex.id)}>
+          Complete · +{ex.creditsReward}
+        </Button>
+      );
+    default:
+      return <Status tone="positive">Completed</Status>;
+  }
+}
 
-  // Create skill listing form
-  const [teachSkill, setTeachSkill] = useState<string>(SKILL_CATEGORIES[2]);
-  const [learnSkill, setLearnSkill] = useState<string>(SKILL_CATEGORIES[1]);
-  const [duration, setDuration] = useState('2 sessions · 60 mins');
-  const [portfolioOutput, setPortfolioOutput] = useState('Peer-Reviewed Design & Copy Sample');
-
-  const incomingRequests = exchanges.filter((e) => e.status === 'Incoming');
-  const ongoingOrRequested = exchanges.filter(
-    (e) => e.status === 'Ongoing' || e.status === 'Requested'
+function ExchangeRow({ ex }: { ex: HunarExchangeItem }) {
+  return (
+    <Row
+      animated
+      leading={<Avatar initials={initials(ex.peerName)} tone="soft" />}
+      title={
+        <span>
+          {ex.teaches}
+          <span className="font-normal text-muted"> for </span>
+          {ex.wants}
+        </span>
+      }
+      meta={`${ex.peerName}, ${ex.peerAge} · ${ex.peerCity} · ${ex.duration}`}
+      trailing={<ExchangeActions ex={ex} />}
+    >
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <Tag tone="accent">+{ex.creditsReward} credits</Tag>
+        <Tag tone="outline">{ex.portfolioOutput}</Tag>
+      </div>
+    </Row>
   );
-  const availableExchanges = exchanges.filter((e) => {
-    const matchesSearch =
-      e.teaches.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      e.wants.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      e.peerName.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCat = selectedCategory === 'All' || e.category === selectedCategory;
-    return matchesSearch && matchesCat;
-  });
+}
 
-  const handleCreateSubmit = (e: React.FormEvent) => {
+function OfferSkillSheet({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
+  const { youth, createExchangeListing } = useGenZip();
+  const [teaches, setTeaches] = useState<string>(youth.skillsToTeach[0] ?? SKILL_CATEGORIES[2]);
+  const [wants, setWants] = useState<string>(youth.skillsToLearn[0] ?? SKILL_CATEGORIES[1]);
+  const [sessions, setSessions] = useState('2 sessions · 60 mins');
+  const [output, setOutput] = useState('Peer-reviewed design and copy sample');
+
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    createExchangeListing({
-      teaches: teachSkill,
-      wants: learnSkill,
-      duration,
-      portfolioOutput,
-    });
-    setShowListModal(false);
-    setActiveSubTab('manage');
+    createExchangeListing({ teaches, wants, duration: sessions, portfolioOutput: output });
+    onCreated();
   };
 
-  const creditStats = [
-    { label: 'Total Credits Earned', value: youth.creditsEarnedTotal, highlight: true },
-    { label: 'Credits Available', value: youth.creditsAvailable, highlight: true },
-    { label: 'Completed Exchanges', value: youth.completedExchangesCount },
-    { label: 'Skills Learned', value: youth.skillsAcquired.length },
-    { label: 'Skills Taught', value: youth.skillsToTeach.length },
-    { label: 'Portfolio Items', value: youth.portfolio.length },
-  ];
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="Offer a skill"
+      description="Peers who want what you teach can send you a request."
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" form="offer-skill">
+            Publish offer
+          </Button>
+        </>
+      }
+    >
+      <form id="offer-skill" onSubmit={submit} className="space-y-4">
+        <Field label="I can teach">
+          <Select value={teaches} onChange={(e) => setTeaches(e.target.value)}>
+            {SKILL_CATEGORIES.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="I want to learn">
+          <Select value={wants} onChange={(e) => setWants(e.target.value)}>
+            {SKILL_CATEGORIES.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Sessions">
+          <Input value={sessions} onChange={(e) => setSessions(e.target.value)} required />
+        </Field>
+        <Field label="Portfolio piece" hint="What you'll both have to show at the end.">
+          <Input value={output} onChange={(e) => setOutput(e.target.value)} required />
+        </Field>
+      </form>
+    </Sheet>
+  );
+}
+
+export function HunarExchangeView() {
+  const { youth, exchanges } = useGenZip();
+  const [view, setView] = useState<HunarView>('browse');
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('All');
+  const [offerOpen, setOfferOpen] = useState(false);
+
+  const incoming = exchanges.filter((e) => e.status === 'Incoming');
+  const inProgress = exchanges.filter((e) => e.status === 'Ongoing' || e.status === 'Requested');
+  const q = query.trim().toLowerCase();
+  const browse = exchanges.filter(
+    (e) =>
+      e.status !== 'Incoming' &&
+      (category === 'All' || e.category === category) &&
+      (!q || [e.teaches, e.wants, e.peerName].some((s) => s.toLowerCase().includes(q)))
+  );
 
   return (
-    <div className="space-y-6">
-      <PageHero
-        eyebrow="Module 1 · Hunar Exchange"
-        title="Learn one skill. Teach another. Earn credits."
-        description="Build verified skills and a portfolio through peer-to-peer exchanges — zero course fees. Skill credits unlock paid Pehla Qadam opportunities."
-        aside={
-          <Button
-            variant="accent"
-            size="md"
-            icon={<Plus className="h-4 w-4" />}
-            onClick={() => setShowListModal(true)}
-          >
-            List a Skill to Teach
+    <Page>
+      <PageHeader
+        title="Hunar Exchange"
+        urdu="ہنر"
+        description="Teach one skill, learn another. Every finished swap earns credits and a portfolio piece, and credits unlock paid projects."
+        actions={
+          <Button onClick={() => setOfferOpen(true)} icon={<Plus className="h-4 w-4" />}>
+            Offer a skill
           </Button>
         }
-      >
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {creditStats.map((stat) => (
-            <HeroStat key={stat.label} label={stat.label} value={stat.value} highlight={stat.highlight} />
-          ))}
-        </div>
-      </PageHero>
+      />
 
-      {/* Sub-Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tabs
-          value={activeSubTab}
-          onChange={setActiveSubTab}
-          items={[
-            { id: 'browse', label: `Browse Skills & Learners (${availableExchanges.length})` },
-            {
-              id: 'manage',
-              label: `Requests & Ongoing (${incomingRequests.length + ongoingOrRequested.length})`,
-            },
-            { id: 'portfolio', label: `Verified Portfolio (${youth.portfolio.length})` },
+      <motion.div variants={fadeUp}>
+        <StatGroup columns={4}>
+          <Stat label="Credits available" value={youth.creditsAvailable} sub={`${youth.creditsEarnedTotal} earned in total`} />
+          <Stat label="Swaps completed" value={youth.completedExchangesCount} />
+          <Stat label="Skills learned" value={youth.skillsAcquired.length} sub={youth.skillsAcquired.slice(0, 2).join(', ')} />
+          <Stat label="Portfolio pieces" value={youth.portfolio.length} sub="Verified by peers" />
+        </StatGroup>
+      </motion.div>
+
+      <motion.div variants={fadeUp}>
+        <SegmentedControl
+          label="Show"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'browse', label: 'Browse' },
+            { value: 'requests', label: 'Requests', count: incoming.length + inProgress.length },
+            { value: 'portfolio', label: 'Portfolio', count: youth.portfolio.length },
           ]}
         />
+      </motion.div>
 
-        <div className="text-xs text-ink/75">
-          <strong>Teaching:</strong> {youth.skillsToTeach.join(', ')} ·{' '}
-          <strong>Learning:</strong> {youth.skillsToLearn.join(', ')}
-        </div>
-      </div>
+      {view === 'browse' && (
+        <motion.div variants={fadeUp} className="space-y-4">
+          <SearchInput value={query} onChange={setQuery} placeholder="Search skills or people" aria-label="Search swaps" />
+          <ChipGroup label="Category" options={['All', ...SKILL_CATEGORIES]} value={category} onChange={setCategory} />
+          <Panel>
+            {browse.length === 0 ? (
+              <EmptyState>No swaps match. Try another category, or offer a skill of your own.</EmptyState>
+            ) : (
+              <List>
+                <AnimatePresence initial={false}>
+                  {browse.map((ex) => (
+                    <ExchangeRow key={ex.id} ex={ex} />
+                  ))}
+                </AnimatePresence>
+              </List>
+            )}
+          </Panel>
+        </motion.div>
+      )}
 
-      {activeSubTab === 'browse' && (
-        <div className="space-y-4">
-          {/* Search & Category Filters */}
-          <Card padding="sm">
-            <SearchInput
-              value={searchQuery}
-              onChange={setSearchQuery}
-              placeholder="Search skills to learn, skills to teach, or peer name..."
-            />
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {['All', ...SKILL_CATEGORIES].map((cat) => (
-                <Chip
-                  key={cat}
-                  selected={selectedCategory === cat}
-                  onClick={() => setSelectedCategory(cat)}
+      {view === 'requests' && (
+        <>
+          <Section title="Waiting for you" description="Peers who asked to swap with you.">
+            <Panel>
+              {incoming.length === 0 ? (
+                <EmptyState>No new requests.</EmptyState>
+              ) : (
+                <List>
+                  <AnimatePresence initial={false}>
+                    {incoming.map((ex) => (
+                      <ExchangeRow key={ex.id} ex={ex} />
+                    ))}
+                  </AnimatePresence>
+                </List>
+              )}
+            </Panel>
+          </Section>
+          <Section title="In progress">
+            <Panel>
+              {inProgress.length === 0 ? (
+                <EmptyState
+                  action={
+                    <Button variant="secondary" size="sm" onClick={() => setView('browse')}>
+                      Browse swaps
+                    </Button>
+                  }
                 >
-                  {cat}
-                </Chip>
-              ))}
-            </div>
-          </Card>
-
-          {/* Exchange Marketplace Grid */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {availableExchanges.map((ex) => (
-              <Card key={ex.id} padding="sm" className="flex flex-col justify-between">
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <CardTitle>
-                        {ex.peerName}, {ex.peerAge}
-                      </CardTitle>
-                      <div className="flex items-center gap-1 text-xs text-ink/65">
-                        <MapPin className="h-3 w-3 text-primary" /> {ex.peerCity}
-                      </div>
-                    </div>
-                    <Badge size="md">+{ex.creditsReward} Credits</Badge>
-                  </div>
-
-                  <div className="space-y-1.5 rounded-xl bg-canvas p-3 text-xs">
-                    <div>
-                      <span className="font-semibold text-primary">Teaches: </span>
-                      <span className="font-semibold text-ink">{ex.teaches}</span>
-                    </div>
-                    <div>
-                      <span className="font-semibold text-ink">Wants to learn: </span>
-                      <span className="text-ink/80">{ex.wants}</span>
-                    </div>
-                    <div className="text-ink/60">{ex.duration}</div>
-                  </div>
-
-                  <div className="flex items-start gap-1.5 text-xs text-ink/80">
-                    <Award className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                    <span>
-                      Portfolio output: <strong>{ex.portfolioOutput}</strong>
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  {ex.status === 'Available' && (
-                    <Button
-                      size="md"
-                      className="w-full"
-                      icon={<Send className="h-3.5 w-3.5" />}
-                      onClick={() => requestExchange(ex.id)}
-                    >
-                      Send Skill-Exchange Request
-                    </Button>
-                  )}
-                  {ex.status === 'Requested' && (
-                    <Button
-                      variant="accent"
-                      size="md"
-                      className="w-full"
-                      onClick={() => acceptIncomingExchange(ex.id)}
-                    >
-                      Requested · Simulate Peer Accept
-                    </Button>
-                  )}
-                  {ex.status === 'Incoming' && (
-                    <div className="flex gap-2">
-                      <Button className="flex-1" onClick={() => acceptIncomingExchange(ex.id)}>
-                        Accept
-                      </Button>
-                      <Button
-                        variant="outline"
-                        className="flex-1"
-                        onClick={() => declineIncomingExchange(ex.id)}
-                      >
-                        Decline
-                      </Button>
-                    </div>
-                  )}
-                  {ex.status === 'Ongoing' && (
-                    <Button
-                      variant="dark"
-                      size="md"
-                      className="w-full"
-                      icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-                      onClick={() => completeExchange(ex.id)}
-                    >
-                      Mark Completed (+{ex.creditsReward} Credits)
-                    </Button>
-                  )}
-                  {ex.status === 'Completed' && (
-                    <div className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-canvas px-4 py-2 text-xs font-bold text-primary">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Completed & Verified ✓
-                    </div>
-                  )}
-                </div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {activeSubTab === 'manage' && (
-        <div className="grid gap-5 lg:grid-cols-2">
-          {/* Incoming Requests */}
-          <Card>
-            <CardTitle>Incoming Exchange Requests ({incomingRequests.length})</CardTitle>
-            <div className="mt-3 space-y-3">
-              {incomingRequests.length === 0 ? (
-                <EmptyState>No pending incoming requests right now.</EmptyState>
+                  Nothing in progress.
+                </EmptyState>
               ) : (
-                incomingRequests.map((ex) => (
-                  <div key={ex.id} className="rounded-xl border border-primary-soft/40 bg-canvas p-4 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-display text-sm font-bold text-ink">
-                        {ex.peerName} ({ex.peerCity})
-                      </span>
-                      <Badge size="md">+{ex.creditsReward} Credits</Badge>
-                    </div>
-                    <p className="mt-1 text-ink/80">
-                      Offers <strong>{ex.teaches}</strong> in exchange for <strong>{ex.wants}</strong> ({ex.duration}).
-                    </p>
-                    <div className="mt-3 flex gap-2">
-                      <Button
-                        icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-                        onClick={() => acceptIncomingExchange(ex.id)}
-                      >
-                        Accept Request
-                      </Button>
-                      <Button
-                        variant="outline"
-                        icon={<XCircle className="h-3.5 w-3.5" />}
-                        onClick={() => declineIncomingExchange(ex.id)}
-                      >
-                        Decline
-                      </Button>
-                    </div>
-                  </div>
-                ))
+                <List>
+                  <AnimatePresence initial={false}>
+                    {inProgress.map((ex) => (
+                      <ExchangeRow key={ex.id} ex={ex} />
+                    ))}
+                  </AnimatePresence>
+                </List>
               )}
-            </div>
-          </Card>
-
-          {/* Ongoing & Outgoing */}
-          <Card>
-            <CardTitle>Ongoing & Requested Exchanges ({ongoingOrRequested.length})</CardTitle>
-            <div className="mt-3 space-y-3">
-              {ongoingOrRequested.length === 0 ? (
-                <EmptyState>Send or accept an exchange request to track it here.</EmptyState>
-              ) : (
-                ongoingOrRequested.map((ex) => (
-                  <div key={ex.id} className="rounded-xl border border-primary-soft/40 bg-canvas p-4 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-display text-sm font-bold text-ink">{ex.peerName}</span>
-                      <Badge tone="soft" size="md">
-                        {ex.status}
-                      </Badge>
-                    </div>
-                    <p className="mt-1 text-ink/80">
-                      {ex.teaches} ↔ {ex.wants} · Deliverable: <strong>{ex.portfolioOutput}</strong>
-                    </p>
-                    <div className="mt-3 flex gap-2">
-                      {ex.status === 'Requested' && (
-                        <Button variant="accent" onClick={() => acceptIncomingExchange(ex.id)}>
-                          Simulate Peer Acceptance
-                        </Button>
-                      )}
-                      {ex.status === 'Ongoing' && (
-                        <Button
-                          icon={<CheckCircle2 className="h-3.5 w-3.5 text-accent" />}
-                          onClick={() => completeExchange(ex.id)}
-                        >
-                          Mark Completed & Award +{ex.creditsReward} Credits
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </Card>
-        </div>
+            </Panel>
+          </Section>
+        </>
       )}
 
-      {activeSubTab === 'portfolio' && (
-        <Card>
-          <CardHeader
-            title={`Verified Skills Portfolio (${youth.portfolio.length})`}
-            action={
-              <Badge size="md">Progress: {Math.min(100, youth.portfolio.length * 25)}%</Badge>
-            }
-          />
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
-            {youth.portfolio.map((item) => (
-              <div key={item.id} className="rounded-xl border border-primary-soft/35 bg-canvas p-4">
-                <div className="flex items-center justify-between">
-                  <Badge tone="white">{item.skill}</Badge>
-                  <span className="text-[11px] font-medium text-ink/60">{item.date}</span>
-                </div>
-                <h4 className="mt-2 font-display text-sm font-bold text-ink">{item.title}</h4>
-                <p className="mt-1 text-xs text-ink/75">{item.summary}</p>
-                <div className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-primary">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Verified by {item.verifiedBy}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
-
-      {showListModal && (
-        <Modal size="sm" aria-label="List a Skill Exchange Offer">
-          <form onSubmit={handleCreateSubmit} className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-ink">List a Skill Exchange Offer</h3>
-              <button
-                type="button"
-                onClick={() => setShowListModal(false)}
-                className="text-xs font-semibold text-ink/60 hover:text-ink"
-              >
-                Close
-              </button>
-            </div>
-
-            <Field label="Skill You Can Teach">
-              <Select value={teachSkill} onChange={(e) => setTeachSkill(e.target.value)}>
-                {SKILL_CATEGORIES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
+      {view === 'portfolio' && (
+        <motion.div variants={fadeUp}>
+          <Panel>
+            {youth.portfolio.length === 0 ? (
+              <EmptyState>Finish a swap to add your first verified piece.</EmptyState>
+            ) : (
+              <List>
+                {youth.portfolio.map((item) => (
+                  <Row
+                    key={item.id}
+                    title={item.title}
+                    meta={`${item.skill} · Verified by ${item.verifiedBy} · ${item.date}`}
+                    trailing={<BadgeCheck className="h-5 w-5 text-positive" strokeWidth={1.75} aria-label="Verified" />}
+                  >
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{item.summary}</p>
+                  </Row>
                 ))}
-              </Select>
-            </Field>
-
-            <Field label="Skill You Want to Learn">
-              <Select value={learnSkill} onChange={(e) => setLearnSkill(e.target.value)}>
-                {SKILL_CATEGORIES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-
-            <Field label="Session Format">
-              <Input type="text" value={duration} onChange={(e) => setDuration(e.target.value)} />
-            </Field>
-
-            <Field label="Portfolio Deliverable">
-              <Input
-                type="text"
-                value={portfolioOutput}
-                onChange={(e) => setPortfolioOutput(e.target.value)}
-              />
-            </Field>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button variant="outline" onClick={() => setShowListModal(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" icon={<BookOpen className="h-3.5 w-3.5" />}>
-                Publish Offer
-              </Button>
-            </div>
-          </form>
-        </Modal>
+              </List>
+            )}
+          </Panel>
+        </motion.div>
       )}
-    </div>
+
+      <OfferSkillSheet
+        open={offerOpen}
+        onClose={() => setOfferOpen(false)}
+        onCreated={() => {
+          setOfferOpen(false);
+          setView('requests');
+        }}
+      />
+    </Page>
   );
 }

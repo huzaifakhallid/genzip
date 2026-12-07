@@ -1,223 +1,212 @@
 import React, { useState } from 'react';
-import { Award, CheckCircle2, Save, ShieldCheck, User } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { BadgeCheck } from 'lucide-react';
 import { useGenZip } from '../../context/GenZipContext';
 import { SKILL_CATEGORIES } from '../../data/mockData';
-import { WorkArrangement } from '../../types/genzip';
+import { duration, ease, fadeUp } from '../../lib/motion';
+import type { WorkArrangement } from '../../types/genzip';
 import {
-  Badge,
+  Avatar,
   Button,
-  Card,
-  CardHeader,
-  CardTitle,
   Chip,
+  DefinitionList,
   Field,
-  HeroAside,
-  HeroSurface,
   Input,
-  RangeInput,
+  LinkButton,
+  Page,
+  Panel,
+  Section,
   Select,
-  cardClass,
-  cx,
+  Slider,
+  Status,
+  Switch,
 } from '../ui';
 
 export function ProfileSettingsView() {
-  const { youth, projects, applications, updateYouthProfile } = useGenZip();
+  const { youth, applications, updateYouthProfile, setYouthTab, setMode, resetDemoData } = useGenZip();
 
-  const [fullName, setFullName] = useState(youth.fullName);
-  const [age, setAge] = useState(youth.age);
-  const [city, setCity] = useState(youth.city);
-  const [area, setArea] = useState(youth.area);
-  const [education, setEducation] = useState(youth.education);
-  const [availableHoursPerWeek, setAvailableHoursPerWeek] = useState(
-    youth.availableHoursPerWeek
-  );
-  const [preferredArrangement, setPreferredArrangement] = useState<WorkArrangement | 'Any'>(
-    youth.preferredArrangement
-  );
-  const [notificationsEnabled, setNotificationsEnabled] = useState(
-    youth.accountNotificationsEnabled
-  );
+  const initial = {
+    fullName: youth.fullName,
+    age: youth.age,
+    city: youth.city,
+    area: youth.area,
+    education: youth.education,
+    availableHoursPerWeek: youth.availableHoursPerWeek,
+    preferredArrangement: youth.preferredArrangement,
+    accountNotificationsEnabled: youth.accountNotificationsEnabled,
+  };
+  const [form, setForm] = useState(initial);
+  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const dirty = (Object.keys(initial) as (keyof typeof initial)[]).some((k) => form[k] !== initial[k]);
 
-  const completedApps = applications.filter(
-    (a) => a.applicantId === youth.id && a.status === 'Completed'
-  );
+  const completed = applications.filter((a) => a.applicantId === youth.id && a.status === 'Completed');
+  const unlockedBadges = youth.achievements.filter((a) => a.unlocked).length;
 
-  const handleSave = (e: React.FormEvent) => {
+  const save = (e: React.FormEvent) => {
     e.preventDefault();
+    updateYouthProfile(form);
+  };
+
+  const toggleTeach = (skill: string) => {
+    const has = youth.skillsToTeach.includes(skill);
     updateYouthProfile({
-      fullName,
-      age,
-      city,
-      area,
-      education,
-      availableHoursPerWeek,
-      preferredArrangement,
-      accountNotificationsEnabled: notificationsEnabled,
+      skillsToTeach: has ? youth.skillsToTeach.filter((s) => s !== skill) : [...youth.skillsToTeach, skill],
     });
   };
 
-  const toggleSkillTeach = (skill: string) => {
-    const exists = youth.skillsToTeach.includes(skill);
-    const next = exists
-      ? youth.skillsToTeach.filter((s) => s !== skill)
-      : [...youth.skillsToTeach, skill];
-    updateYouthProfile({ skillsToTeach: next });
-  };
-
   return (
-    <div className="space-y-6">
-      {/* Profile Header */}
-      <HeroSurface className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent font-display text-2xl font-extrabold text-ink">
-            {youth.avatarInitials}
-          </div>
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-accent">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Own-Name Profile · {youth.id}
+    <Page>
+      <motion.header variants={fadeUp} className="flex flex-wrap items-center gap-5">
+        <Avatar initials={youth.avatarInitials} size="lg" />
+        <div className="min-w-0">
+          <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em]">{youth.fullName}</h1>
+          <p className="mt-1 text-[15px] text-muted">
+            {youth.age} · {youth.area}, {youth.city} · {youth.education}
+          </p>
+          {youth.ownNameWalletVerified && (
+            <div className="mt-2">
+              <Status tone="positive">Own-name account verified</Status>
             </div>
-            <h2 className="mt-1 font-display text-2xl font-extrabold">{youth.fullName}</h2>
-            <p className="text-xs text-primary-soft">
-              Age {youth.age} · {youth.area}, {youth.city} · {youth.education}
-            </p>
-          </div>
+          )}
         </div>
-        <HeroAside label="Skill Credits Available" value={`${youth.creditsAvailable} Credits`} />
-      </HeroSurface>
+      </motion.header>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Editable Profile & Account Settings Form */}
-        <form onSubmit={handleSave} className={cx(cardClass(), 'space-y-4 lg:col-span-7')}>
-          <CardHeader icon={<User className="h-4 w-4 text-primary" />} title="Profile & Account Settings" />
+      <div className="grid gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="space-y-8 sm:space-y-10">
+          <Section title="Details">
+            <form onSubmit={save}>
+              <Panel padded className="space-y-5">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Full name">
+                    <Input required value={form.fullName} onChange={(e) => set('fullName', e.target.value)} />
+                  </Field>
+                  <Field label="Age">
+                    <Input type="number" min={18} max={24} value={form.age} onChange={(e) => set('age', Number(e.target.value))} />
+                  </Field>
+                  <Field label="City">
+                    <Input value={form.city} onChange={(e) => set('city', e.target.value)} />
+                  </Field>
+                  <Field label="Area">
+                    <Input value={form.area} onChange={(e) => set('area', e.target.value)} />
+                  </Field>
+                  <Field label="Education" className="sm:col-span-2">
+                    <Input value={form.education} onChange={(e) => set('education', e.target.value)} />
+                  </Field>
+                  <Field
+                    label="Hours a week" value={form.availableHoursPerWeek}
+                    hint="Projects needing more hours than this won't be eligible."
+                  >
+                    <Slider
+                      value={form.availableHoursPerWeek}
+                      min={10}
+                      max={30}
+                      onChange={(v) => set('availableHoursPerWeek', v)}
+                      aria-label="Hours a week"
+                    />
+                  </Field>
+                  <Field label="Preferred arrangement">
+                    <Select
+                      value={form.preferredArrangement}
+                      onChange={(e) => set('preferredArrangement', e.target.value as WorkArrangement | 'Any')}
+                    >
+                      <option value="Hybrid">Hybrid</option>
+                      <option value="Remote">Remote</option>
+                      <option value="On-site">On-site, daytime</option>
+                      <option value="Any">Any safe arrangement</option>
+                    </Select>
+                  </Field>
+                </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Full Name">
-              <Input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
-            </Field>
+                <div className="border-t border-line pt-4">
+                  <Switch
+                    checked={form.accountNotificationsEnabled}
+                    onChange={(v) => set('accountNotificationsEnabled', v)}
+                    label="Notifications"
+                    description="New matching projects, swap requests and payouts."
+                  />
+                </div>
 
-            <Field label="Age">
-              <Input
-                type="number"
-                min={18}
-                max={24}
-                value={age}
-                onChange={(e) => setAge(Number(e.target.value))}
-              />
-            </Field>
+                <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
+                  <AnimatePresence>
+                    {dirty && (
+                      <motion.span
+                        initial={{ opacity: 0, x: 6 }}
+                        animate={{ opacity: 1, x: 0, transition: { duration: duration.base, ease: ease.out } }}
+                        exit={{ opacity: 0, transition: { duration: duration.fast } }}
+                        className="text-[13px] text-muted"
+                      >
+                        Unsaved changes
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                  <Button type="submit" disabled={!dirty}>
+                    Save
+                  </Button>
+                </div>
+              </Panel>
+            </form>
+          </Section>
 
-            <Field label="City">
-              <Input type="text" value={city} onChange={(e) => setCity(e.target.value)} />
-            </Field>
-
-            <Field label="Area / Neighbourhood">
-              <Input type="text" value={area} onChange={(e) => setArea(e.target.value)} />
-            </Field>
-
-            <Field label="Education" className="sm:col-span-2">
-              <Input type="text" value={education} onChange={(e) => setEducation(e.target.value)} />
-            </Field>
-
-            <Field label={`Weekly Availability (${availableHoursPerWeek} hrs/wk)`}>
-              <RangeInput
-                min={10}
-                max={30}
-                value={availableHoursPerWeek}
-                onChange={(e) => setAvailableHoursPerWeek(Number(e.target.value))}
-                className="mt-2.5"
-              />
-            </Field>
-
-            <Field label="Preferred Working Arrangement">
-              <Select
-                value={preferredArrangement}
-                onChange={(e) => setPreferredArrangement(e.target.value as WorkArrangement | 'Any')}
-              >
-                <option value="Hybrid">Hybrid</option>
-                <option value="Remote">Remote</option>
-                <option value="On-site">On-site (Daytime)</option>
-                <option value="Any">Any Safe Arrangement</option>
-              </Select>
-            </Field>
-          </div>
-
-          {/* Skills Selector */}
-          <div className="pt-1">
-            <div className="text-xs font-semibold text-ink">
-              Skills You Can Teach / Offer (Click to toggle)
-            </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+          <Section title="Skills I can teach" description="Tap to add or remove. Changes save straight away.">
+            <div className="flex flex-wrap gap-1.5">
               {SKILL_CATEGORIES.map((s) => (
-                <Chip key={s} selected={youth.skillsToTeach.includes(s)} onClick={() => toggleSkillTeach(s)}>
+                <Chip key={s} selected={youth.skillsToTeach.includes(s)} onClick={() => toggleTeach(s)}>
                   {s}
                 </Chip>
               ))}
             </div>
-          </div>
+          </Section>
+        </div>
 
-          <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-canvas p-3 text-xs font-semibold text-ink">
-            <input
-              type="checkbox"
-              checked={notificationsEnabled}
-              onChange={(e) => setNotificationsEnabled(e.target.checked)}
-              className="accent-primary"
-            />
-            Receive notifications for new matched projects, Hunar swaps, and Hisaab payouts
-          </label>
+        <div className="space-y-8 sm:space-y-10">
+          <Section title="Record" action={<LinkButton onClick={() => setYouthTab('journey')}>View journey</LinkButton>}>
+            <Panel padded>
+              <DefinitionList
+                items={[
+                  { label: 'Skill credits', value: `${youth.creditsAvailable} of ${youth.creditsEarnedTotal} earned` },
+                  { label: 'Projects completed', value: completed.length },
+                  { label: 'Portfolio pieces', value: youth.portfolio.length },
+                  { label: 'Badges', value: `${unlockedBadges} of ${youth.achievements.length}` },
+                ]}
+              />
+            </Panel>
+          </Section>
 
-          <Button type="submit" size="md" icon={<Save className="h-4 w-4" />}>
-            Save Profile Settings
-          </Button>
-        </form>
-
-        {/* Portfolio, Project History & Achievements */}
-        <div className="space-y-4 lg:col-span-5">
-          <Card>
-            <CardTitle>Verified Skills Portfolio ({youth.portfolio.length})</CardTitle>
-            <div className="mt-3 space-y-2">
-              {youth.portfolio.map((p) => (
-                <div key={p.id} className="rounded-xl bg-canvas p-3 text-xs">
-                  <div className="font-bold text-ink">{p.title}</div>
-                  <div className="text-primary">
-                    {p.skill} · {p.verifiedBy}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card>
-            <CardTitle>Project History ({completedApps.length})</CardTitle>
-            <div className="mt-3 space-y-2">
-              {completedApps.map((app) => {
-                const proj = projects.find((p) => p.id === app.projectId);
-                return (
-                  <div key={app.id} className="flex items-center justify-between rounded-xl bg-canvas p-3 text-xs">
-                    <div>
-                      <div className="font-bold text-ink">{proj?.title}</div>
-                      <div className="text-ink/70">{proj?.organisationName}</div>
+          <Section title="Portfolio">
+            <Panel>
+              <ul className="divide-y divide-line">
+                {youth.portfolio.map((p) => (
+                  <li key={p.id} className="flex items-start gap-3 px-4 py-3 sm:px-5">
+                    <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-positive" strokeWidth={1.75} />
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium">{p.title}</div>
+                      <div className="text-[13px] text-muted">
+                        {p.skill} · {p.verifiedBy}
+                      </div>
                     </div>
-                    <Badge size="md">{app.employerRating || 4.8} ★</Badge>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          </Section>
 
-          <Card>
-            <CardTitle>Achievements ({youth.achievements.length})</CardTitle>
-            <div className="mt-3 space-y-2">
-              {youth.achievements.map((a) => (
-                <div key={a.id} className="flex items-center gap-2 rounded-xl bg-canvas p-2.5 text-xs">
-                  <Award className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="font-semibold text-ink">{a.title}</span>
-                  <CheckCircle2 className="ml-auto h-3.5 w-3.5 text-primary" />
-                </div>
-              ))}
-            </div>
-          </Card>
+          <Section title="Demo">
+            <Panel padded className="space-y-3">
+              <p className="text-[13px] text-muted">
+                Switch to the organisation side to review Sana's applications, or start over with fresh sample data.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" size="sm" onClick={() => setMode('admin')}>
+                  Organisation view
+                </Button>
+                <Button variant="danger" size="sm" onClick={resetDemoData}>
+                  Reset demo data
+                </Button>
+              </div>
+            </Panel>
+          </Section>
         </div>
       </div>
-    </div>
+    </Page>
   );
 }

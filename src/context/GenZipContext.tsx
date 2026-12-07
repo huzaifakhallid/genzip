@@ -69,6 +69,10 @@ interface GenZipContextValue extends PersistedState {
   setMode: (mode: ExperienceMode) => void;
   youthTab: YouthTab;
   setYouthTab: (tab: YouthTab) => void;
+  /** Project whose detail sheet is open in Explore, if any. */
+  openProjectId: string | null;
+  /** Go to Explore and open a project's details. Pass null to close them. */
+  openProject: (projectId: string | null) => void;
   adminTab: AdminTab;
   setAdminTab: (tab: AdminTab) => void;
   toastMessage: string;
@@ -117,9 +121,21 @@ const GenZipContext = createContext<GenZipContextValue | null>(null);
 export function GenZipProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<PersistedState>(() => loadState());
   const [mode, setMode] = useState<ExperienceMode>('welcome');
-  const [youthTab, setYouthTab] = useState<YouthTab>('home');
+  const [youthTab, setYouthTabState] = useState<YouthTab>('home');
+  const [openProjectId, setOpenProjectId] = useState<string | null>(null);
   const [adminTab, setAdminTab] = useState<AdminTab>('overview');
   const [toastMessage, setToastMessage] = useState('');
+
+  // Changing tab closes any open project sheet.
+  const setYouthTab = (tab: YouthTab) => {
+    setOpenProjectId(null);
+    setYouthTabState(tab);
+  };
+
+  const openProject = (projectId: string | null) => {
+    if (projectId) setYouthTabState('explore');
+    setOpenProjectId(projectId);
+  };
 
   useEffect(() => {
     try {
@@ -599,6 +615,8 @@ export function GenZipProvider({ children }: { children: React.ReactNode }) {
         setMode,
         youthTab,
         setYouthTab,
+        openProjectId,
+        openProject,
         adminTab,
         setAdminTab,
         toastMessage,
