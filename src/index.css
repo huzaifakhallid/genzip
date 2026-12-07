@@ -2,35 +2,36 @@
 
 /*
  * Design tokens: "calm utility".
- * Warm paper background, near-black ink, one saffron accent used sparingly,
- * and green/red reserved for money and status. Every colour, font and shadow
- * in the app comes from here as a Tailwind utility (bg-paper, text-muted,
- * border-line, shadow-float, ...).
+ * Glacier-blue background and borders, deep navy for text and primary
+ * actions, and a touch of lemon as the single accent, used sparingly.
+ * Green and red are reserved for money and status. Every colour, font and
+ * shadow in the app comes from here as a Tailwind utility (bg-paper,
+ * text-muted, border-line, shadow-float, ...).
  */
 @theme {
-  --color-paper: #F6F4EF;        /* page background */
+  --color-paper: #EEF4F8;        /* page background: pale glacier */
   --color-surface: #FFFFFF;      /* panels, inputs */
-  --color-subtle: #EFECE5;       /* hover fills, tracks, quiet tags */
-  --color-line: #E6E1D6;         /* hairline borders and dividers */
-  --color-line-strong: #D3CCBD;  /* input borders, emphasised dividers */
+  --color-subtle: #E2ECF3;       /* hover fills, tracks, quiet tags */
+  --color-line: #D6E2EB;         /* hairline borders and dividers */
+  --color-line-strong: #B5CCDD;  /* input borders, glacier-blue data */
 
-  --color-ink: #1B1A16;          /* primary text, primary buttons */
-  --color-muted: #6B665C;        /* secondary text */
-  --color-faint: #9A9488;        /* tertiary text, placeholders */
+  --color-ink: #0F2340;          /* navy: primary text, primary buttons */
+  --color-muted: #4D6079;        /* secondary text */
+  --color-faint: #8597AB;        /* tertiary text, placeholders */
 
-  --color-accent: #F2C230;       /* saffron: the GenZip signature, used sparingly */
-  --color-accent-soft: #FBF0C9;
+  --color-accent: #F3DD3C;       /* lemon: the GenZip signature, used sparingly */
+  --color-accent-soft: #FBF5CC;
 
-  --color-positive: #1D7348;     /* money in, success, eligible */
-  --color-positive-soft: #E3F1E8;
+  --color-positive: #17724F;     /* money in, success, eligible */
+  --color-positive-soft: #E0F1EA;
   --color-negative: #B42318;     /* errors, destructive */
   --color-negative-soft: #FBE9E7;
 
   --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-urdu: 'Noto Nastaliq Urdu', serif;
 
-  --shadow-float: 0 1px 2px rgb(27 26 22 / 0.06), 0 12px 32px -8px rgb(27 26 22 / 0.18);
-  --shadow-raise: 0 1px 2px rgb(27 26 22 / 0.06);
+  --shadow-float: 0 1px 2px rgb(15 35 64 / 0.06), 0 12px 32px -8px rgb(15 35 64 / 0.2);
+  --shadow-raise: 0 1px 2px rgb(15 35 64 / 0.07);
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
