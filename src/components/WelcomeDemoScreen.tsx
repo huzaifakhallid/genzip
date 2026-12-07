@@ -170,35 +170,45 @@ export function WelcomeDemoScreen() {
               />
             </div>
           </motion.section>
-
-          {/* Modules */}
-          <motion.section variants={fadeUp} className="mt-20 sm:mt-28">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="max-w-md text-[28px] font-semibold leading-tight tracking-[-0.03em] sm:text-[36px]">
-                Five modules, one path from first skill to first job.
-              </h2>
-              <p className="max-w-xs text-sm text-muted">Fixed, published rules decide eligibility. No black-box matching.</p>
-            </div>
-            <ol className="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
-              {MODULES.map((m, i) => (
-                <li key={m.tab} className="flex flex-col bg-surface p-5">
-                  <div className="flex items-start justify-between">
-                    <span className="tabular text-[13px] text-faint">0{i + 1}</span>
-                    {m.urdu && <Urdu className="text-lg leading-none text-faint">{m.urdu}</Urdu>}
-                  </div>
-                  <div className="mt-8 text-[15px] font-semibold">{m.name}</div>
-                  <p className="mt-1 text-[13px] leading-relaxed text-muted">{m.description}</p>
-                </li>
-              ))}
-            </ol>
-          </motion.section>
         </motion.div>
+      </main>
 
-        <footer className="mt-20 flex flex-col gap-2 border-t border-line py-8 text-[13px] text-faint sm:mt-28 sm:flex-row sm:justify-between">
+      {/* Modules, on a full-width navy band */}
+      <section className="mt-20 bg-ink text-white sm:mt-28">
+        <motion.div
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: '-80px' }}
+          variants={staggerChildren(0.06)}
+          className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12"
+        >
+          <motion.div variants={fadeUp} className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="max-w-md text-[28px] font-semibold leading-tight tracking-[-0.03em] sm:text-[36px]">
+              Five modules, one path from first skill to <span className="text-accent">first job.</span>
+            </h2>
+            <p className="max-w-xs text-sm text-on-navy">Fixed, published rules decide eligibility. No black-box matching.</p>
+          </motion.div>
+          <motion.ol
+            variants={fadeUp}
+            className="mt-10 grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-5"
+          >
+            {MODULES.map((m, i) => (
+              <li key={m.tab} className="group flex flex-col bg-ink p-5 transition-colors duration-200 hover:bg-navy-raised">
+                <div className="flex items-start justify-between">
+                  <span className="tabular text-[13px] text-accent">0{i + 1}</span>
+                  {m.urdu && <Urdu className="text-lg leading-none text-glacier">{m.urdu}</Urdu>}
+                </div>
+                <div className="mt-8 text-[15px] font-semibold">{m.name}</div>
+                <p className="mt-1 text-[13px] leading-relaxed text-on-navy">{m.description}</p>
+              </li>
+            ))}
+          </motion.ol>
+        </motion.div>
+        <footer className="mx-auto flex max-w-[1440px] flex-col gap-2 border-t border-white/10 px-5 py-8 text-[13px] text-on-navy sm:flex-row sm:justify-between sm:px-8 lg:px-12">
           <span>GenZip prototype · Built for the DEI initiative</span>
           <span>Wallet and payouts are simulated</span>
         </footer>
-      </main>
+      </section>
     </div>
   );
 }

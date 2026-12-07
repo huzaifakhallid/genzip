@@ -158,6 +158,7 @@ function ModeSwitch() {
     <SegmentedControl
       label="Demo view"
       block
+      tone="dark"
       value={mode === 'admin' ? 'admin' : 'youth'}
       onChange={(v) => setMode(v)}
       options={[
@@ -270,17 +271,17 @@ function GenZipShell() {
               aria-current={youthTab === 'profile' ? 'page' : undefined}
               className={cx(
                 'flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors duration-150',
-                youthTab === 'profile' ? 'bg-surface ring-1 ring-line' : 'hover:bg-subtle/70'
+                youthTab === 'profile' ? 'bg-navy-raised' : 'hover:bg-white/[0.06]'
               )}
             >
-              <Avatar initials={youth.avatarInitials} size="sm" />
+              <Avatar initials={youth.avatarInitials} size="sm" tone="accent" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{youth.fullName}</span>
-                <span className="block truncate text-xs text-muted">
+                <span className="block truncate text-sm font-medium text-white">{youth.fullName}</span>
+                <span className="block truncate text-xs text-on-navy">
                   {youth.age} · {youth.city}
                 </span>
               </span>
-              <UserRound className="h-4 w-4 shrink-0 text-faint" strokeWidth={1.75} />
+              <UserRound className="h-4 w-4 shrink-0 text-on-navy" strokeWidth={1.75} />
             </button>
           </div>
         }

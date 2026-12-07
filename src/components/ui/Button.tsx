@@ -104,13 +104,20 @@ export function IconButton({ label, badge, className, type = 'button', children,
 export function LinkButton({
   className,
   type = 'button',
+  inverse = false,
   ...rest
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** For use on a navy surface: lemon text. */
+  inverse?: boolean;
+}) {
   return (
     <button
       type={type}
       className={cx(
-        'inline-flex items-center gap-1 text-[13px] font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:decoration-ink',
+        'inline-flex items-center gap-1 text-[13px] font-medium underline underline-offset-4 transition-colors duration-150',
+        inverse
+          ? 'text-accent decoration-accent/40 hover:decoration-accent'
+          : 'text-ink decoration-line-strong hover:decoration-ink',
         className
       )}
       {...rest}

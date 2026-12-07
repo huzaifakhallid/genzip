@@ -22,10 +22,11 @@ import {
   Status,
 } from '../ui';
 
+// Shown on the navy balance panel.
 const BUCKET_COLOURS = {
-  spend: 'bg-ink',
+  spend: 'bg-white',
   save: 'bg-accent',
-  transport: 'bg-line-strong',
+  transport: 'bg-glacier',
 } as const;
 
 export function HisaabView() {
@@ -75,18 +76,23 @@ export function HisaabView() {
       />
 
       <motion.div variants={fadeUp}>
-        <Panel padded>
+        <div className="rounded-xl bg-ink p-5 text-white sm:p-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 text-[13px] text-muted">
+              <div className="flex items-center gap-2 text-[13px] text-on-navy">
                 Balance
-                {youth.ownNameWalletVerified && <Status tone="positive">Own name verified</Status>}
+                {youth.ownNameWalletVerified && (
+                  <span className="inline-flex items-center gap-1.5 text-white">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                    Own name verified
+                  </span>
+                )}
               </div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-[15px] text-muted">PKR</span>
+                <span className="text-[15px] text-on-navy">PKR</span>
                 <AnimatedNumber value={balance} className="tabular text-[44px] font-semibold leading-none tracking-[-0.035em]" />
               </div>
-              <div className="tabular mt-2 text-[13px] text-muted">{pkr(wallet.pendingPaymentsPkr)} on its way</div>
+              <div className="tabular mt-2 text-[13px] text-on-navy">{pkr(wallet.pendingPaymentsPkr)} on its way</div>
             </div>
           </div>
 
@@ -97,20 +103,20 @@ export function HisaabView() {
             <dl className="mt-4 grid grid-cols-3 gap-4">
               {buckets.map((b) => (
                 <div key={b.key}>
-                  <dt className="flex items-center gap-2 text-[13px] text-muted">
+                  <dt className="flex items-center gap-2 text-[13px] text-on-navy">
                     <span className={`h-2 w-2 rounded-full ${BUCKET_COLOURS[b.key]}`} />
                     {b.label}
-                    <span className="tabular text-faint">{b.pct}%</span>
+                    <span className="tabular text-on-navy/60">{b.pct}%</span>
                   </dt>
                   <dd className="mt-1">
                     <AnimatedNumber value={b.amount} format={pkr} className="tabular text-[15px] font-semibold sm:text-lg" />
                   </dd>
-                  <dd className="mt-0.5 hidden text-[13px] text-faint sm:block">{b.note}</dd>
+                  <dd className="mt-0.5 hidden text-[13px] text-on-navy/70 sm:block">{b.note}</dd>
                 </div>
               ))}
             </dl>
           </div>
-        </Panel>
+        </div>
       </motion.div>
 
       <motion.div variants={fadeUp}>

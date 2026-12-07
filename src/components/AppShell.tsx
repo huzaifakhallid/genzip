@@ -51,18 +51,18 @@ export function AppShell<T extends string>({
   return (
     <div className="min-h-screen md:grid md:grid-cols-[256px_minmax(0,1fr)]">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen flex-col border-r border-line md:flex">
+      <aside className="sticky top-0 hidden h-screen flex-col bg-ink text-white md:flex">
         <button
           type="button"
           onClick={onHome}
           className="flex h-16 shrink-0 items-center px-5 text-left"
           title="Back to the demo start page"
         >
-          <Wordmark />
+          <Wordmark inverse />
         </button>
 
         <nav aria-label={area} className="flex-1 overflow-y-auto px-3 py-2">
-          <div className="px-3 pb-2 pt-1 text-[12px] font-medium text-faint">{area}</div>
+          <div className="px-3 pb-2 pt-1 text-[12px] font-medium text-on-navy/70">{area}</div>
           <ul className="space-y-0.5">
             {nav.map((item) => {
               const Icon = item.icon;
@@ -75,19 +75,21 @@ export function AppShell<T extends string>({
                     aria-current={isActive ? 'page' : undefined}
                     className={cx(
                       'relative flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-150',
-                      isActive ? 'font-medium text-ink' : 'text-muted hover:bg-subtle/70 hover:text-ink'
+                      isActive ? 'font-medium text-white' : 'text-on-navy hover:bg-white/[0.06] hover:text-white'
                     )}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="sidebar-active"
                         transition={spring.snappy}
-                        className="absolute inset-0 rounded-lg border border-line bg-surface shadow-raise"
-                      />
+                        className="absolute inset-0 rounded-lg bg-navy-raised"
+                      >
+                        <span className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-accent" />
+                      </motion.span>
                     )}
-                    <Icon className="relative h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+                    <Icon className={cx('relative h-[18px] w-[18px] shrink-0', isActive && 'text-accent')} strokeWidth={1.75} />
                     <span className="relative flex-1 truncate text-left">{item.label}</span>
-                    {item.urdu && <Urdu className="relative text-[13px] leading-none text-faint">{item.urdu}</Urdu>}
+                    {item.urdu && <Urdu className="relative text-[13px] leading-none text-on-navy/60">{item.urdu}</Urdu>}
                   </button>
                 </li>
               );
@@ -95,7 +97,7 @@ export function AppShell<T extends string>({
           </ul>
         </nav>
 
-        {sidebarFooter && <div className="shrink-0 border-t border-line p-3">{sidebarFooter}</div>}
+        {sidebarFooter && <div className="shrink-0 border-t border-white/10 p-3">{sidebarFooter}</div>}
       </aside>
 
       <div className="min-w-0">

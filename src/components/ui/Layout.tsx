@@ -163,13 +163,15 @@ export function EmptyState({ children, action }: { children: React.ReactNode; ac
 }
 
 /** Saffron square mark plus the name. */
-export function Wordmark({ compact = false }: { compact?: boolean }) {
+export function Wordmark({ compact = false, inverse = false }: { compact?: boolean; inverse?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2">
       <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-[15px] font-bold leading-none tracking-tight text-ink">
         g
       </span>
-      {!compact && <span className="text-[17px] font-semibold tracking-[-0.02em]">GenZip</span>}
+      {!compact && (
+        <span className={cx('text-[17px] font-semibold tracking-[-0.02em]', inverse && 'text-white')}>GenZip</span>
+      )}
     </span>
   );
 }
@@ -181,14 +183,16 @@ export function Avatar({
 }: {
   initials: string;
   size?: 'sm' | 'md' | 'lg';
-  /** ink for the signed-in person, soft for everyone else. */
-  tone?: 'ink' | 'soft';
+  /** ink for the signed-in person, soft for everyone else, accent on navy. */
+  tone?: 'ink' | 'soft' | 'accent';
 }) {
   return (
     <span
       className={cx(
         'inline-flex shrink-0 items-center justify-center rounded-full font-semibold',
-        tone === 'ink' ? 'bg-ink text-white' : 'bg-subtle text-ink',
+        tone === 'ink' && 'bg-ink text-white',
+        tone === 'soft' && 'bg-subtle text-ink',
+        tone === 'accent' && 'bg-accent text-ink',
         size === 'sm' && 'h-8 w-8 text-xs',
         size === 'md' && 'h-10 w-10 text-sm',
         size === 'lg' && 'h-16 w-16 text-xl'

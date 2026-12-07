@@ -100,15 +100,17 @@ export function YouthHomeView() {
               : 'Keep swapping skills in Hunar to unlock more paid projects.'}
           </p>
         </div>
-        <div className="lg:text-right">
-          <div className="text-[13px] text-muted">Wallet balance</div>
-          <div className="mt-1 flex items-baseline gap-2 lg:justify-end">
-            <span className="text-[15px] text-muted">PKR</span>
+        <div className="rounded-xl bg-ink p-5 text-white sm:p-6 lg:min-w-[340px]">
+          <div className="text-[13px] text-on-navy">Wallet balance</div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-[15px] text-on-navy">PKR</span>
             <AnimatedNumber value={balance} className="tabular text-[40px] font-semibold leading-none tracking-[-0.03em]" />
           </div>
-          <div className="mt-2 flex items-center gap-3 text-[13px] text-muted lg:justify-end">
-            <span>{pkr(wallet.pendingPaymentsPkr)} pending</span>
-            <LinkButton onClick={() => setYouthTab('hisaab')}>Open Hisaab</LinkButton>
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-3 text-[13px] text-on-navy">
+            <span className="tabular">{pkr(wallet.pendingPaymentsPkr)} pending</span>
+            <LinkButton inverse onClick={() => setYouthTab('hisaab')}>
+              Open Hisaab
+            </LinkButton>
           </div>
         </div>
       </motion.section>

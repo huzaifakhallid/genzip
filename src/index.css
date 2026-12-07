@@ -19,6 +19,11 @@
   --color-muted: #4D6079;        /* secondary text */
   --color-faint: #8597AB;        /* tertiary text, placeholders */
 
+  --color-navy-raised: #1D3657;   /* raised surfaces on navy (active nav item) */
+  --color-on-navy: #A9BDD3;      /* secondary text on navy */
+  --color-glacier: #9CC2DC;      /* glacier blue: data and decoration */
+  --color-glacier-soft: #D8E8F3;
+
   --color-accent: #F3DD3C;       /* lemon: the GenZip signature, used sparingly */
   --color-accent-soft: #FBF5CC;
 

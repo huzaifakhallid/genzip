@@ -19,6 +19,8 @@ interface SegmentedControlProps<T extends string> {
   label: string;
   /** Stretch to the container width (good on mobile). */
   block?: boolean;
+  /** dark: for use on a navy surface. */
+  tone?: 'light' | 'dark';
   className?: string;
 }
 
@@ -29,14 +31,16 @@ export function SegmentedControl<T extends string>({
   onChange,
   label,
   block,
+  tone = 'light',
   className,
 }: SegmentedControlProps<T>) {
+  const dark = tone === 'dark';
   const id = useId();
   return (
     <div
       role="tablist"
       aria-label={label}
-      className={cx('inline-flex rounded-lg bg-subtle p-1', block && 'flex w-full', className)}
+      className={cx('inline-flex rounded-lg p-1', dark ? 'bg-white/[0.07]' : 'bg-subtle', block && 'flex w-full', className)}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -50,14 +54,20 @@ export function SegmentedControl<T extends string>({
             className={cx(
               'relative h-8 rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150',
               block && 'flex-1',
-              active ? 'text-ink' : 'text-muted hover:text-ink'
+              dark
+                ? active
+                  ? 'text-white'
+                  : 'text-on-navy hover:text-white'
+                : active
+                  ? 'text-ink'
+                  : 'text-muted hover:text-ink'
             )}
           >
             {active && (
               <motion.span
                 layoutId={`segment-${id}`}
                 transition={spring.snappy}
-                className="absolute inset-0 rounded-md bg-surface shadow-raise"
+                className={cx('absolute inset-0 rounded-md', dark ? 'bg-navy-raised' : 'bg-surface shadow-raise')}
               />
             )}
             <span className="relative inline-flex items-center gap-1.5">
