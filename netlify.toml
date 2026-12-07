@@ -1,0 +1,7 @@
+# Netlify build settings. Netlify reads this on every deploy from the linked GitHub repo.
+[build]
+  command = "npm run build"   # type-check, then Vite builds a single self-contained dist/index.html
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"         # same as the GitHub Pages workflow
