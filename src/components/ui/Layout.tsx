@@ -90,7 +90,7 @@ export function Panel({
   padded?: boolean;
 }) {
   return (
-    <div className={cx('rounded-xl border border-line bg-surface', padded && 'p-4 sm:p-5', className)}>
+    <div className={cx('rounded-2xl border border-line bg-surface shadow-raise', padded && 'p-4 sm:p-5', className)}>
       {children}
     </div>
   );
@@ -123,7 +123,7 @@ export function StatGroup({ children, columns = 4 }: { children: React.ReactNode
   return (
     <div
       className={cx(
-        'grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line',
+        'grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-raise',
         columns === 3 && 'sm:grid-cols-3',
         columns === 4 && 'lg:grid-cols-4'
       )}

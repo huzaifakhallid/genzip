@@ -12,11 +12,14 @@ import {
   DefinitionList,
   EmptyState,
   Field,
+  HeroStat,
+  HeroStats,
   LinkButton,
   List,
   Page,
-  PageHeader,
+  PageHero,
   Panel,
+  Ring,
   Row,
   SearchInput,
   SegmentedControl,
@@ -34,7 +37,7 @@ const MAX_PAY = 18000;
 
 function OrgMark({ initials }: { initials: string }) {
   return (
-    <span className="hidden h-10 w-10 items-center sm:flex justify-center rounded-lg border border-line bg-paper text-[13px] font-semibold">
+    <span className="hidden h-10 w-10 items-center justify-center rounded-xl bg-glacier-soft text-[13px] font-semibold sm:flex">
       {initials}
     </span>
   );
@@ -231,14 +234,31 @@ export function PehlaQadamView() {
   };
 
   const openProjectData = projects.find((p) => p.id === openProjectId);
+  const qualifyCount = projects.filter((p) => evaluateFixedEligibility(p, youth).eligible).length;
+  const qualifyPct = projects.length ? (qualifyCount / projects.length) * 100 : 0;
+  const topPay = projects.reduce((m, p) => Math.max(m, p.paymentPkr), 0);
 
   return (
     <Page>
-      <PageHeader
+      <PageHero
+        eyebrow="Module 02"
         title="Pehla Qadam"
         urdu="پہلا قدم"
         description="Vetted 2–6 week paid projects. Four fixed rules decide eligibility: skill credits, a matching skill, location and weekly hours."
-      />
+        aside={
+          <Ring value={qualifyPct} size={112} stroke={9} tone="dark" label={`You qualify for ${qualifyCount} of ${projects.length} projects`}>
+            <span className="tabular text-2xl font-semibold">{qualifyCount}/{projects.length}</span>
+            <span className="text-[11px] text-on-navy">you qualify</span>
+          </Ring>
+        }
+      >
+        <HeroStats>
+          <HeroStat label="Open projects" value={projects.length} />
+          <HeroStat label="You qualify for" value={qualifyCount} />
+          <HeroStat label="Your applications" value={myApps.length} />
+          <HeroStat label="Top pay" value={pkr(topPay)} />
+        </HeroStats>
+      </PageHero>
 
       <motion.div variants={fadeUp}>
         <SegmentedControl

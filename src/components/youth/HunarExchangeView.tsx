@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BadgeCheck, Plus } from 'lucide-react';
+import { BadgeCheck, GraduationCap, Plus, RefreshCw, Sparkles } from 'lucide-react';
 import { useGenZip } from '../../context/GenZipContext';
 import { SKILL_CATEGORIES } from '../../data/mockData';
 import { fadeUp } from '../../lib/motion';
@@ -13,17 +13,18 @@ import {
   Field,
   Input,
   List,
+  MetricCard,
+  MetricGrid,
   Page,
-  PageHeader,
+  PageHero,
   Panel,
+  Ring,
   Row,
   SearchInput,
   Section,
   SegmentedControl,
   Select,
   Sheet,
-  Stat,
-  StatGroup,
   Status,
   Tag,
 } from '../ui';
@@ -179,25 +180,37 @@ export function HunarExchangeView() {
 
   return (
     <Page>
-      <PageHeader
+      <PageHero
+        eyebrow="Module 01"
         title="Hunar Exchange"
         urdu="ہنر"
         description="Teach one skill, learn another. Every finished swap earns credits and a portfolio piece, and credits unlock paid projects."
         actions={
-          <Button onClick={() => setOfferOpen(true)} icon={<Plus className="h-4 w-4" />}>
+          <Button variant="accent" onClick={() => setOfferOpen(true)} icon={<Plus className="h-4 w-4" />}>
             Offer a skill
           </Button>
         }
+        aside={
+          <Ring
+            value={(youth.creditsAvailable / Math.max(1, youth.creditsEarnedTotal)) * 100}
+            size={112}
+            stroke={9}
+            tone="dark"
+            label={`${youth.creditsAvailable} of ${youth.creditsEarnedTotal} credits available`}
+          >
+            <span className="tabular text-2xl font-semibold">{youth.creditsAvailable}</span>
+            <span className="text-[11px] text-on-navy">credits</span>
+          </Ring>
+        }
+        overlap={
+          <MetricGrid columns={4}>
+            <MetricCard icon={Sparkles} tone="lemon" label="Credits earned" value={youth.creditsEarnedTotal} sub={`${youth.creditsAvailable} available to use`} />
+            <MetricCard icon={RefreshCw} label="Swaps completed" value={youth.completedExchangesCount} sub="With verified peers" />
+            <MetricCard icon={GraduationCap} label="Skills learned" value={youth.skillsAcquired.length} sub={youth.skillsAcquired.slice(0, 2).join(', ')} />
+            <MetricCard icon={BadgeCheck} tone="positive" label="Portfolio pieces" value={youth.portfolio.length} sub="Verified by peers" onClick={() => setView('portfolio')} />
+          </MetricGrid>
+        }
       />
-
-      <motion.div variants={fadeUp}>
-        <StatGroup columns={4}>
-          <Stat label="Credits available" value={youth.creditsAvailable} sub={`${youth.creditsEarnedTotal} earned in total`} />
-          <Stat label="Swaps completed" value={youth.completedExchangesCount} />
-          <Stat label="Skills learned" value={youth.skillsAcquired.length} sub={youth.skillsAcquired.slice(0, 2).join(', ')} />
-          <Stat label="Portfolio pieces" value={youth.portfolio.length} sub="Verified by peers" />
-        </StatGroup>
-      </motion.div>
 
       <motion.div variants={fadeUp}>
         <SegmentedControl

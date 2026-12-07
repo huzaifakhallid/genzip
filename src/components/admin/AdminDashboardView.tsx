@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Info, Plus } from 'lucide-react';
+import { BadgeCheck, Inbox, Info, Plus, Sparkles, Wallet } from 'lucide-react';
 import { useGenZip } from '../../context/GenZipContext';
 import { SKILL_CATEGORIES } from '../../data/mockData';
 import { num, pkr } from '../../lib/format';
@@ -12,18 +12,21 @@ import {
   Button,
   DefinitionList,
   Field,
+  HeroStat,
+  HeroStats,
   Input,
   List,
+  MetricCard,
+  MetricGrid,
   Page,
-  PageHeader,
+  PageHero,
   Panel,
   ProgressBar,
+  Ring,
   Row,
   Section,
   Select,
   Sheet,
-  Stat,
-  StatGroup,
   Status,
   Tag,
   Textarea,
@@ -57,7 +60,7 @@ function usePilotMetrics() {
 
 function OrgMark({ initials }: { initials: string }) {
   return (
-    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-paper text-[13px] font-semibold">
+    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-glacier-soft text-[13px] font-semibold">
       {initials}
     </span>
   );
@@ -93,22 +96,32 @@ function Overview() {
 
   return (
     <Page>
-      <PageHeader
+      <PageHero
+        eyebrow="Organisation · Pilot overview"
         title="Karachi pilot"
         description="90 days, 100 participants, five partner organisations. Manage partners and projects, review applicants and track impact."
-      />
-      <motion.div variants={fadeUp}>
-        <StatGroup columns={4}>
-          <Stat label="Registered" value="100" sub="Pilot target" />
-          <Stat label="Active" value="84" sub="In Hunar or Pehla Qadam" />
-          <Stat label="Women" value="64%" sub="Target at least 60%" />
-          <Stat label="Open projects" value={projects.length} sub={`${organisations.length} partners`} />
-          <Stat label="Applications" value={<AnimatedNumber value={m.applicationsReceived} />} sub="Across all listings" />
-          <Stat label="Projects completed" value={<AnimatedNumber value={m.completed} />} sub="Target 60 by day 90" />
-          <Stat label="First-time earners" value={<AnimatedNumber value={m.completed} />} sub="All paid through Hisaab" />
-          <Stat label="Paid out" value={<AnimatedNumber value={m.distributed} format={pkr} />} sub="Across the pilot" />
-        </StatGroup>
-      </motion.div>
+        aside={
+          <Ring value={m.kpi1Pct} size={112} stroke={9} tone="dark" label={`${m.kpi1Pct}% of the completion target`}>
+            <span className="tabular text-2xl font-semibold">{m.kpi1Pct}%</span>
+            <span className="text-[11px] text-on-navy">of target</span>
+          </Ring>
+        }
+        overlap={
+          <MetricGrid columns={4}>
+            <MetricCard icon={Inbox} label="Applications" value={<AnimatedNumber value={m.applicationsReceived} />} sub="Across all listings" onClick={() => setAdminTab('applications')} />
+            <MetricCard icon={BadgeCheck} tone="positive" label="Projects completed" value={<AnimatedNumber value={m.completed} />} sub="Target 60 by day 90" onClick={() => setAdminTab('analytics')} />
+            <MetricCard icon={Sparkles} tone="lemon" label="First-time earners" value={<AnimatedNumber value={m.completed} />} sub="All paid through Hisaab" />
+            <MetricCard icon={Wallet} tone="navy" label="Paid out" value={<AnimatedNumber value={m.distributed} format={pkr} />} sub="Across the pilot" />
+          </MetricGrid>
+        }
+      >
+        <HeroStats>
+          <HeroStat label="Registered" value="100" sub="Pilot target" />
+          <HeroStat label="Active" value="84" sub="In Hunar or Pehla Qadam" />
+          <HeroStat label="Women" value="64%" sub="Target at least 60%" />
+          <HeroStat label="Open projects" value={projects.length} sub={`${organisations.length} partners`} />
+        </HeroStats>
+      </PageHero>
       <Section title="Next">
         <Panel>
           <List>
@@ -156,15 +169,26 @@ function Organisations() {
 
   return (
     <Page>
-      <PageHeader
-        title="Organisations"
+      <PageHero
+        eyebrow="Organisation"
+        title="Partners"
         description="Only verified, safety-trained partners can publish projects."
         actions={
-          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setOpen(true)}>
+          <Button variant="accent" icon={<Plus className="h-4 w-4" />} onClick={() => setOpen(true)}>
             Add partner
           </Button>
         }
-      />
+      >
+        <HeroStats>
+          <HeroStat label="Partners" value={organisations.length} />
+          <HeroStat label="Verified" value={organisations.filter((o) => o.verified).length} />
+          <HeroStat label="Active projects" value={organisations.reduce((n, o) => n + o.activeProjectsCount, 0)} />
+          <HeroStat
+            label="Average rating"
+            value={(organisations.reduce((n, o) => n + o.rating, 0) / Math.max(1, organisations.length)).toFixed(1)}
+          />
+        </HeroStats>
+      </PageHero>
       <motion.div variants={fadeUp}>
         <Panel>
           <List>
@@ -276,15 +300,26 @@ function Projects() {
 
   return (
     <Page>
-      <PageHeader
+      <PageHero
+        eyebrow="Organisation"
         title="Projects"
         description="Paid, 2–6 week projects. Published ones appear in the youth app's Explore tab."
         actions={
-          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setOpen(true)}>
+          <Button variant="accent" icon={<Plus className="h-4 w-4" />} onClick={() => setOpen(true)}>
             New project
           </Button>
         }
-      />
+      >
+        <HeroStats>
+          <HeroStat label="Published" value={projects.length} />
+          <HeroStat label="Places" value={projects.reduce((n, p) => n + p.positionsAvailable, 0)} />
+          <HeroStat
+            label="Average pay"
+            value={pkr(projects.reduce((n, p) => n + p.paymentPkr, 0) / Math.max(1, projects.length))}
+          />
+          <HeroStat label="With Safar support" value={projects.filter((p) => p.officeDaysTotal > 0).length} />
+        </HeroStats>
+      </PageHero>
       <motion.div variants={fadeUp}>
         <Panel>
           <List>
@@ -412,10 +447,17 @@ function Applications() {
 
   return (
     <Page>
-      <PageHeader
+      <PageHero
+        eyebrow="Organisation"
         title="Applications"
         description={`Setting ${youth.fullName}'s application to Completed pays out in Hisaab and moves the pathway forward.`}
-      />
+      >
+        <HeroStats>
+          {(['Applied', 'Under Review', 'Shortlisted', 'Completed'] as ApplicationStatus[]).map((st) => (
+            <HeroStat key={st} label={st} value={applications.filter((a) => a.status === st).length} />
+          ))}
+        </HeroStats>
+      </PageHero>
       <motion.div variants={fadeUp}>
         <Panel>
           <List>
@@ -465,6 +507,8 @@ function Applications() {
 
 /* ----------------------------------- KPIs ----------------------------------- */
 
+const RING_TONE = { ink: 'stroke-ink', accent: 'stroke-accent', positive: 'stroke-positive' } as const;
+
 interface KpiProps {
   index: number;
   title: string;
@@ -479,12 +523,18 @@ interface KpiProps {
 function Kpi({ index, title, value, caption, progress, tone, rows, measuredBy }: KpiProps) {
   return (
     <Panel padded className="flex flex-col">
-      <div className="text-[13px] text-muted">
-        <span className="tabular text-faint">KPI {index}</span> · {title}
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-[13px] text-muted">
+            <span className="tabular text-faint">KPI {index}</span> · {title}
+          </div>
+          <div className="mt-3 text-[30px] font-semibold leading-none tracking-[-0.03em]">{value}</div>
+          <div className="mt-1.5 text-[13px] text-muted">{caption}</div>
+        </div>
+        <Ring value={progress} size={72} stroke={7} barClassName={RING_TONE[tone]} label={`${title}: ${progress}% of target`}>
+          <span className="tabular text-[13px] font-semibold">{progress}%</span>
+        </Ring>
       </div>
-      <div className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.03em]">{value}</div>
-      <div className="mt-1.5 text-[13px] text-muted">{caption}</div>
-      <ProgressBar className="mt-5" value={progress} tone={tone} label={`${title}: ${progress}% of target`} />
       <DefinitionList className="mt-4" items={rows} />
       <p className="mt-auto pt-4 text-[13px] text-faint">Measured by {measuredBy}</p>
     </Panel>
@@ -504,7 +554,17 @@ function Analytics() {
 
   return (
     <Page>
-      <PageHeader title="Impact" description="The pilot's three KPIs against their baselines and 90-day targets." />
+<PageHero
+        eyebrow="Organisation"
+        title="Impact"
+        description="The pilot's three KPIs against their baselines and 90-day targets."
+      >
+        <HeroStats>
+          <HeroStat label="First paid project" value={`${m.completed}%`} sub="Target 60%" />
+          <HeroStat label="Average earnings" value={pkr(m.avgEarnings)} sub="Target PKR 15,000" />
+          <HeroStat label="Women with own wallets" value="100%" sub="National baseline 14%" />
+        </HeroStats>
+      </PageHero>
       <motion.div variants={fadeUp} className="grid gap-4 lg:grid-cols-3">
         <Kpi
           index={1}

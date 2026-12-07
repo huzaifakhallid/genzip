@@ -11,12 +11,14 @@ import {
   ChipGroup,
   DefinitionList,
   EmptyState,
+  HeroStat,
+  HeroStats,
   LinkButton,
   List,
+  MiniBars,
   Page,
-  PageHeader,
+  PageHero,
   Panel,
-  ProgressBar,
   Row,
   Section,
   Status,
@@ -44,45 +46,34 @@ export function SafarView() {
 
   return (
     <Page>
-      <PageHeader
+      <PageHero
+        eyebrow="Module 04"
         title="Safar"
         urdu="سفر"
         description={`${pkr(SAFAR_RATE_PER_DAY_PKR)} for every office day you travel to, paid into Hisaab. Plus filters for remote, daytime and near-home work.`}
-      />
-
-      <motion.div variants={fadeUp}>
-        <Panel padded>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <div className="text-[13px] text-muted">Released this project</div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-[15px] text-muted">PKR</span>
-                <AnimatedNumber value={releasedPkr} className="tabular text-[36px] font-semibold leading-none tracking-[-0.03em]" />
-                <span className="tabular text-[15px] text-muted">of {pkr(totalPkr)}</span>
-              </div>
+        aside={
+          <div className="w-full lg:w-[300px]">
+            <div className="flex items-baseline justify-between text-[12px] text-on-navy">
+              <span>Office days</span>
+              <span className="tabular">
+                {done.length} of {safarJourneys.length} done
+              </span>
             </div>
-            <div className="flex gap-8 text-sm">
-              <div>
-                <div className="text-[13px] text-muted">Still to come</div>
-                <div className="tabular mt-0.5 font-medium">{pkr(pendingPkr)}</div>
-              </div>
-              <div>
-                <div className="text-[13px] text-muted">Received overall</div>
-                <div className="tabular mt-0.5 font-medium">{pkr(wallet.transportAllowanceReceivedPkr)}</div>
-              </div>
-            </div>
+            <MiniBars
+              className="mt-3"
+              height={72}
+              data={safarJourneys.map((j) => ({ label: `${j.dayLabel}: ${j.status}`, value: j.amountPkr, done: j.status === 'Completed' }))}
+            />
           </div>
-          <ProgressBar
-            className="mt-5"
-            value={totalPkr ? (releasedPkr / totalPkr) * 100 : 0}
-            tone="accent"
-            label={`${done.length} of ${safarJourneys.length} office days done`}
-          />
-          <div className="tabular mt-2 text-[13px] text-muted">
-            {done.length} of {safarJourneys.length} office days done
-          </div>
-        </Panel>
-      </motion.div>
+        }
+      >
+        <HeroStats>
+          <HeroStat label="Released" value={<AnimatedNumber value={releasedPkr} format={pkr} />} sub={`of ${pkr(totalPkr)}`} />
+          <HeroStat label="Still to come" value={pkr(pendingPkr)} />
+          <HeroStat label="Received overall" value={pkr(wallet.transportAllowanceReceivedPkr)} />
+          <HeroStat label="Per office day" value={pkr(SAFAR_RATE_PER_DAY_PKR)} />
+        </HeroStats>
+      </PageHero>
 
       <div className="grid gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Section

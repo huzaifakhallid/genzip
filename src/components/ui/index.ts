@@ -34,4 +34,7 @@ export {
 } from './Controls';
 export type { SegmentOption } from './Controls';
 export { Popover, Sheet, Toast, useMediaQuery } from './Overlay';
+export { HeroStat, HeroStats, IconTile, MetricCard, MetricGrid, PageHero } from './Hero';
+export type { TileTone } from './Hero';
+export { Donut, MiniBars, Ring, Sparkline } from './Charts';
 export { AnimatedNumber, ProgressBar, SplitBar, Table, Td, Th } from './Data';

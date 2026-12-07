@@ -1,25 +1,29 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Check } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Check, RefreshCw, Send, Sparkles } from 'lucide-react';
 import { useGenZip } from '../../context/GenZipContext';
 import { evaluateFixedEligibility } from '../../data/mockData';
 import { greeting, pkr } from '../../lib/format';
 import { MODULES } from '../../lib/modules';
 import { computePathway, PathwayStep } from '../../lib/pathway';
-import { fadeUp, spring } from '../../lib/motion';
+import { spring } from '../../lib/motion';
+import { balanceSeries } from '../../lib/series';
 import {
   AnimatedNumber,
   Button,
   EmptyState,
+  IconTile,
   LinkButton,
   List,
+  MetricCard,
+  MetricGrid,
   Page,
+  PageHero,
   Panel,
+  Ring,
   Row,
   Section,
-  Stat,
-  StatGroup,
-  Tag,
+  Sparkline,
   Urdu,
   cx,
 } from '../ui';
@@ -76,6 +80,8 @@ export function YouthHomeView() {
   const latest = notifications.slice(0, 3);
   const pathway = computePathway(youth, applications);
   const nextStep = pathway.steps[pathway.current]?.label ?? 'All steps done';
+  const pathwayPct = Math.round((pathway.steps.filter((st) => st.done).length / pathway.steps.length) * 100);
+  const series = balanceSeries(wallet);
 
   const moduleHint: Record<string, string> = {
     hunar: `${youth.creditsAvailable} credits`,
@@ -87,54 +93,82 @@ export function YouthHomeView() {
 
   return (
     <Page>
-      {/* Greeting and balance */}
-      <motion.section variants={fadeUp} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <p className="text-[15px] text-muted">{greeting()},</p>
-          <h1 className="mt-0.5 text-[32px] font-semibold leading-tight tracking-[-0.03em] sm:text-[40px]">
-            {firstName}
-          </h1>
-          <p className="mt-2 max-w-md text-[15px] text-muted">
-            {recommended.length > 0
-              ? `${recommended.length} paid project${recommended.length > 1 ? 's' : ''} match your skills and hours this week.`
-              : 'Keep swapping skills in Hunar to unlock more paid projects.'}
-          </p>
-        </div>
-        <div className="rounded-xl bg-ink p-5 text-white sm:p-6 lg:min-w-[340px]">
-          <div className="text-[13px] text-on-navy">Wallet balance</div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-[15px] text-on-navy">PKR</span>
-            <AnimatedNumber value={balance} className="tabular text-[40px] font-semibold leading-none tracking-[-0.03em]" />
+      <PageHero
+        eyebrow="Youth app · Karachi pilot"
+        title={`${greeting()}, ${firstName}`}
+        description={
+          recommended.length > 0
+            ? `${recommended.length} paid project${recommended.length > 1 ? 's' : ''} match your skills and hours this week.`
+            : 'Keep swapping skills in Hunar to unlock more paid projects.'
+        }
+        aside={
+          <div className="w-full rounded-xl bg-white/[0.05] p-4 ring-1 ring-white/10 sm:p-5 lg:w-[340px]">
+            <div className="flex items-center justify-between text-[13px] text-on-navy">
+              <span>Wallet balance</span>
+              <LinkButton inverse onClick={() => setYouthTab('hisaab')}>
+                Open Hisaab
+              </LinkButton>
+            </div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="text-[15px] text-on-navy">PKR</span>
+              <AnimatedNumber value={balance} className="tabular text-[36px] font-semibold leading-none tracking-[-0.03em]" />
+            </div>
+            <Sparkline data={series} height={52} className="mt-4" label="Wallet balance over recent payments" />
+            <div className="tabular mt-2 text-[12px] text-on-navy">{pkr(wallet.pendingPaymentsPkr)} on its way</div>
           </div>
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-3 text-[13px] text-on-navy">
-            <span className="tabular">{pkr(wallet.pendingPaymentsPkr)} pending</span>
-            <LinkButton inverse onClick={() => setYouthTab('hisaab')}>
-              Open Hisaab
-            </LinkButton>
-          </div>
-        </div>
-      </motion.section>
-
-      <motion.div variants={fadeUp}>
-        <StatGroup columns={4}>
-          <Stat label="Skill credits" value={youth.creditsAvailable} sub={`${youth.creditsEarnedTotal} earned in total`} />
-          <Stat label="Active applications" value={activeAppsCount} sub="Applied to shortlisted" />
-          <Stat label="Projects completed" value={completedCount} sub="Verified by employers" />
-          <Stat label="Skills swapped" value={youth.completedExchangesCount} sub="In Hunar Exchange" />
-        </StatGroup>
-      </motion.div>
+        }
+        overlap={
+          <MetricGrid columns={4}>
+            <MetricCard
+              icon={Sparkles}
+              tone="lemon"
+              label="Skill credits"
+              value={youth.creditsAvailable}
+              sub={`${youth.creditsEarnedTotal} earned in total`}
+              onClick={() => setYouthTab('hunar')}
+            />
+            <MetricCard
+              icon={Send}
+              label="Active applications"
+              value={activeAppsCount}
+              sub="Applied to accepted"
+              onClick={() => setYouthTab('explore')}
+            />
+            <MetricCard
+              icon={BadgeCheck}
+              tone="positive"
+              label="Projects completed"
+              value={completedCount}
+              sub="Verified by employers"
+              onClick={() => setYouthTab('journey')}
+            />
+            <MetricCard
+              icon={RefreshCw}
+              label="Skills swapped"
+              value={youth.completedExchangesCount}
+              sub="In Hunar Exchange"
+              onClick={() => setYouthTab('hunar')}
+            />
+          </MetricGrid>
+        }
+      />
 
       <Section
         title="Your pathway"
         description="Each completed project moves you along. Good ratings unlock repeat work."
         action={<LinkButton onClick={() => setYouthTab('journey')}>View journey</LinkButton>}
       >
-        <Panel padded>
-          <div className="mb-4 flex items-baseline justify-between gap-3 sm:hidden">
-            <span className="text-[13px] text-muted">Next step</span>
-            <span className="text-sm font-medium">{nextStep}</span>
+        <Panel padded className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
+          <Ring value={pathwayPct} size={84} stroke={8} label={`${pathwayPct}% of the pathway done`}>
+            <span className="tabular text-lg font-semibold">{pathwayPct}%</span>
+          </Ring>
+          <div className="min-w-0 flex-1">
+            <div className="mb-4 flex items-baseline justify-between gap-3">
+              <span className="text-[13px] text-muted">Next step</span>
+              <span className="text-sm font-medium">{nextStep}</span>
+            </div>
+            <PathwaySteps steps={pathway.steps} current={pathway.current} />
           </div>
-          <PathwaySteps steps={pathway.steps} current={pathway.current} />
         </Panel>
       </Section>
 
@@ -201,39 +235,32 @@ export function YouthHomeView() {
         </Section>
       </div>
 
-      <Section title="Modules">
-        <Panel>
-          <List>
-            {MODULES.map((m) => {
-              const Icon = m.icon;
-              return (
-                <Row
-                  key={m.tab}
-                  onClick={() => setYouthTab(m.tab)}
-                  leading={
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-subtle">
-                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
-                    </span>
-                  }
-                  title={
-                    <span className="flex items-baseline gap-2">
-                      {m.name}
-                      {m.urdu && <Urdu className="text-sm leading-none text-faint">{m.urdu}</Urdu>}
-                    </span>
-                  }
-                  meta={m.description}
-                  trailing={
-                    <span className="hidden sm:block">
-                      <Tag tone="outline">{moduleHint[m.tab]}</Tag>
-                    </span>
-                  }
-                />
-              );
-            })}
-          </List>
-        </Panel>
+      <Section title="Modules" description="Five parts of one path, from first skill to first job.">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-6">
+          {MODULES.map((m, i) => (
+            <motion.button
+              key={m.tab}
+              type="button"
+              onClick={() => setYouthTab(m.tab)}
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.98 }}
+              transition={spring.snappy}
+              className={cx('group flex flex-col rounded-2xl border border-line bg-surface p-5 text-left shadow-raise transition-shadow duration-200 hover:shadow-card', i < 2 ? 'lg:col-span-3' : 'lg:col-span-2')}
+            >
+              <div className="flex items-start justify-between">
+                <IconTile icon={m.icon} tone={i === 0 ? 'lemon' : i === 4 ? 'navy' : 'glacier'} />
+                {m.urdu && <Urdu className="text-lg leading-none text-faint">{m.urdu}</Urdu>}
+              </div>
+              <div className="mt-5 text-[15px] font-semibold">{m.name}</div>
+              <p className="mt-1 flex-1 text-[13px] leading-relaxed text-muted">{m.description}</p>
+              <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[13px]">
+                <span className="tabular font-medium">{moduleHint[m.tab]}</span>
+                <ArrowRight className="h-4 w-4 text-faint transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-ink" />
+              </div>
+            </motion.button>
+          ))}
+        </div>
       </Section>
-
     </Page>
   );
 }

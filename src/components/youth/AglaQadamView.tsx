@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Award, Check, Lock, Star } from 'lucide-react';
+import { Award, BadgeCheck, Check, Clock, Lock, Star, Unlock } from 'lucide-react';
 import { useGenZip } from '../../context/GenZipContext';
 import { PROGRESSION_OPPORTUNITIES } from '../../data/mockData';
 import { computePathway } from '../../lib/pathway';
@@ -10,13 +10,14 @@ import {
   EmptyState,
   LinkButton,
   List,
+  MetricCard,
+  MetricGrid,
   Page,
-  PageHeader,
+  PageHero,
   Panel,
+  Ring,
   Row,
   Section,
-  Stat,
-  StatGroup,
   Status,
   Tag,
   cx,
@@ -66,28 +67,50 @@ function Stepper({ steps, current }: { steps: { label: string; done: boolean }[]
 export function AglaQadamView() {
   const { youth, projects, applications, setYouthTab, showToast } = useGenZip();
   const { mine, completed, avgRating, steps, current, performanceScore } = computePathway(youth, applications);
+  const unlockedCount = PROGRESSION_OPPORTUNITIES.filter(
+    (o) => completed.length >= o.requiresCompletedCount && avgRating >= o.requiresMinRating
+  ).length;
   const ongoing = mine.filter((a) => ['Applied', 'Under Review', 'Shortlisted', 'Accepted'].includes(a.status));
 
   return (
     <Page>
-      <PageHeader
+      <PageHero
+        eyebrow="Module 03"
         title="Agla Qadam"
         urdu="اگلا قدم"
         description="Good work builds a verified record. Strong ratings unlock repeat projects and part-time roles with the same partners."
+        aside={
+          <Ring
+            value={completed.length > 0 ? performanceScore : 0}
+            size={112}
+            stroke={9}
+            tone="dark"
+            label={`Performance score ${performanceScore} out of 100`}
+          >
+            <span className="tabular text-2xl font-semibold">{completed.length > 0 ? performanceScore : '—'}</span>
+            <span className="text-[11px] text-on-navy">score</span>
+          </Ring>
+        }
+        overlap={
+          <MetricGrid columns={4}>
+            <MetricCard icon={BadgeCheck} tone="positive" label="Projects completed" value={completed.length} sub="Signed off by partners" />
+            <MetricCard
+              icon={Star}
+              tone="lemon"
+              label="Average rating"
+              value={avgRating > 0 ? avgRating.toFixed(1) : '—'}
+              sub={avgRating > 0 ? 'Out of 5' : 'No ratings yet'}
+            />
+            <MetricCard icon={Clock} label="In progress" value={ongoing.length} sub="Applied to accepted" />
+            <MetricCard
+              icon={Unlock}
+              label="Offers unlocked"
+              value={`${unlockedCount}/${PROGRESSION_OPPORTUNITIES.length}`}
+              sub="Repeat and part-time"
+            />
+          </MetricGrid>
+        }
       />
-
-      <motion.div variants={fadeUp}>
-        <StatGroup columns={4}>
-          <Stat label="Projects completed" value={completed.length} />
-          <Stat
-            label="Average rating"
-            value={avgRating > 0 ? avgRating.toFixed(1) : '—'}
-            sub={avgRating > 0 ? 'Out of 5' : 'No ratings yet'}
-          />
-          <Stat label="In progress" value={ongoing.length} sub="Applied to accepted" />
-          <Stat label="Performance score" value={completed.length > 0 ? performanceScore : '—'} sub="Out of 100" />
-        </StatGroup>
-      </motion.div>
 
       <div className="grid gap-8 sm:gap-10 lg:grid-cols-[280px_minmax(0,1fr)]">
         <Section title="Pathway">

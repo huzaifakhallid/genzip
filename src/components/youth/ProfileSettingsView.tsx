@@ -6,19 +6,19 @@ import { SKILL_CATEGORIES } from '../../data/mockData';
 import { duration, ease, fadeUp } from '../../lib/motion';
 import type { WorkArrangement } from '../../types/genzip';
 import {
-  Avatar,
   Button,
   Chip,
-  DefinitionList,
   Field,
+  HeroStat,
+  HeroStats,
   Input,
   LinkButton,
   Page,
+  PageHero,
   Panel,
   Section,
   Select,
   Slider,
-  Status,
   Switch,
 } from '../ui';
 
@@ -56,20 +56,30 @@ export function ProfileSettingsView() {
 
   return (
     <Page>
-      <motion.header variants={fadeUp} className="flex flex-wrap items-center gap-5">
-        <Avatar initials={youth.avatarInitials} size="lg" />
-        <div className="min-w-0">
-          <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em]">{youth.fullName}</h1>
-          <p className="mt-1 text-[15px] text-muted">
-            {youth.age} · {youth.area}, {youth.city} · {youth.education}
-          </p>
-          {youth.ownNameWalletVerified && (
-            <div className="mt-2">
-              <Status tone="positive">Own-name account verified</Status>
-            </div>
-          )}
-        </div>
-      </motion.header>
+      <PageHero
+        eyebrow="Profile"
+        title={youth.fullName}
+        description={`${youth.age} · ${youth.area}, ${youth.city} · ${youth.education}`}
+        actions={
+          youth.ownNameWalletVerified ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12px] font-medium text-accent">
+              <BadgeCheck className="h-3.5 w-3.5" strokeWidth={2} /> Own-name account verified
+            </span>
+          ) : undefined
+        }
+        aside={
+          <span className="flex h-24 w-24 items-center justify-center rounded-full bg-accent text-3xl font-semibold text-ink ring-8 ring-white/10">
+            {youth.avatarInitials}
+          </span>
+        }
+      >
+        <HeroStats>
+          <HeroStat label="Skill credits" value={youth.creditsAvailable} sub={`${youth.creditsEarnedTotal} earned`} />
+          <HeroStat label="Projects completed" value={completed.length} />
+          <HeroStat label="Portfolio pieces" value={youth.portfolio.length} />
+          <HeroStat label="Badges" value={`${unlockedBadges}/${youth.achievements.length}`} />
+        </HeroStats>
+      </PageHero>
 
       <div className="grid gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="space-y-8 sm:space-y-10">
@@ -159,19 +169,6 @@ export function ProfileSettingsView() {
         </div>
 
         <div className="space-y-8 sm:space-y-10">
-          <Section title="Record" action={<LinkButton onClick={() => setYouthTab('journey')}>View journey</LinkButton>}>
-            <Panel padded>
-              <DefinitionList
-                items={[
-                  { label: 'Skill credits', value: `${youth.creditsAvailable} of ${youth.creditsEarnedTotal} earned` },
-                  { label: 'Projects completed', value: completed.length },
-                  { label: 'Portfolio pieces', value: youth.portfolio.length },
-                  { label: 'Badges', value: `${unlockedBadges} of ${youth.achievements.length}` },
-                ]}
-              />
-            </Panel>
-          </Section>
-
           <Section title="Portfolio">
             <Panel>
               <ul className="divide-y divide-line">
