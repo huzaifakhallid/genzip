@@ -77,7 +77,7 @@ export function WelcomeDemoScreen() {
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-5 sm:px-8">
+      <header className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
         <Wordmark />
         <div className="flex items-center gap-5">
           <span className="hidden text-[13px] text-muted sm:inline">JazzWorld × FAST-NUCES</span>
@@ -87,7 +87,7 @@ export function WelcomeDemoScreen() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1120px] px-5 sm:px-8">
+      <main className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         {/* Hero */}
         <section className="pb-16 pt-14 sm:pb-24 sm:pt-24">
           <motion.p
@@ -99,36 +99,38 @@ export function WelcomeDemoScreen() {
             Level Up at 18 <span className="mx-1.5 text-line-strong">·</span> Interactive prototype
           </motion.p>
 
-          <h1 className="mt-5 max-w-4xl text-[40px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-[64px] lg:text-[76px]">
-            {HEADLINE.map((line, i) => (
-              <MaskedLine key={line} delay={0.08 + i * 0.12}>
-                {line}
-              </MaskedLine>
-            ))}
-          </h1>
+          <div className="mt-5 grid gap-8 xl:grid-cols-[minmax(0,1fr)_440px] xl:items-end xl:gap-16">
+            <h1 className="max-w-5xl text-[40px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-[64px] lg:text-[80px]">
+              {HEADLINE.map((line, i) => (
+                <MaskedLine key={line} delay={0.08 + i * 0.12}>
+                  {line}
+                </MaskedLine>
+              ))}
+            </h1>
 
-          <motion.div
-            initial="hidden"
-            animate="show"
-            variants={staggerChildren(0.08, afterHeadline)}
-            className="mt-8 max-w-xl"
-          >
-            <motion.p variants={fadeUp} className="text-[17px] leading-relaxed text-muted">
-              One place for 18 and 19 year olds, especially young women, to build skills, take on vetted paid
-              projects, get commute support, and keep their earnings in their own name.
-            </motion.p>
-            <motion.div variants={fadeUp} className="mt-8 flex flex-wrap items-center gap-3">
-              <Button size="lg" onClick={enterYouth} trailingIcon={<ArrowRight className="h-4 w-4" />}>
-                Open the youth app
-              </Button>
-              <Button size="lg" variant="secondary" onClick={enterAdmin}>
-                Organisation dashboard
-              </Button>
+            <motion.div
+              initial="hidden"
+              animate="show"
+              variants={staggerChildren(0.08, afterHeadline)}
+              className="max-w-xl xl:pb-3"
+            >
+              <motion.p variants={fadeUp} className="text-[17px] leading-relaxed text-muted">
+                One place for 18 and 19 year olds, especially young women, to build skills, take on vetted paid
+                projects, get commute support, and keep their earnings in their own name.
+              </motion.p>
+              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap items-center gap-3">
+                <Button size="lg" onClick={enterYouth} trailingIcon={<ArrowRight className="h-4 w-4" />}>
+                  Open the youth app
+                </Button>
+                <Button size="lg" variant="secondary" onClick={enterAdmin}>
+                  Organisation dashboard
+                </Button>
+              </motion.div>
+              <motion.p variants={fadeUp} className="mt-4 text-[13px] text-faint">
+                No sign-in. Sample data, saved in this browser.
+              </motion.p>
             </motion.div>
-            <motion.p variants={fadeUp} className="mt-4 text-[13px] text-faint">
-              No sign-in. Sample data, saved in this browser.
-            </motion.p>
-          </motion.div>
+          </div>
         </section>
 
         <motion.div

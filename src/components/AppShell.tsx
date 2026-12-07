@@ -117,7 +117,7 @@ export function AppShell<T extends string>({
           <div className="flex items-center gap-1">{mobileToolbar}</div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1080px] px-4 pb-32 pt-6 sm:px-6 md:px-8 md:pb-16 md:pt-10">
+        <main className="mx-auto w-full max-w-[1400px] px-4 pb-32 pt-6 sm:px-6 md:px-8 md:pb-16 md:pt-10">
           {children}
         </main>
       </div>
