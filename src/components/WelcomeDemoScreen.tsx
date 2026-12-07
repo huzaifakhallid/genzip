@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useGenZip } from '../context/GenZipContext';
 import { MODULES } from '../lib/modules';
-import { duration, ease, fadeUp, staggerChildren } from '../lib/motion';
+import { ease, fadeUp, spring, staggerChildren } from '../lib/motion';
 import { Button, Urdu, Wordmark } from './ui';
 
 const PILOT_FACTS = [
@@ -13,7 +13,6 @@ const PILOT_FACTS = [
   { label: 'Scope', value: '5 partners, 90 days' },
 ];
 
-const HEADLINE = ['A safe, paid first step', 'into work for young', 'Pakistanis.'];
 
 /** One headline line, revealed from behind a mask. */
 function MaskedLine({ children, delay }: { children: React.ReactNode; delay: number }) {
@@ -73,7 +72,7 @@ export function WelcomeDemoScreen() {
     setMode('admin');
   };
 
-  const afterHeadline = 0.12 * HEADLINE.length + 0.25;
+  const afterHeadline = 0.6;
 
   return (
     <div className="min-h-screen">
@@ -88,47 +87,102 @@ export function WelcomeDemoScreen() {
       </header>
 
       <main className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* Hero */}
-        <section className="pb-16 pt-14 sm:pb-24 sm:pt-24">
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: duration.slow, ease: ease.out }}
-            className="text-sm font-medium text-muted"
-          >
-            Level Up at 18 <span className="mx-1.5 text-line-strong">·</span> Interactive prototype
-          </motion.p>
+        {/* Hero: poster card */}
+        <section className="pb-16 pt-2 sm:pb-24 sm:pt-4">
+          <div className="relative overflow-hidden rounded-[28px] bg-glacier px-6 pb-8 pt-7 text-ink sm:px-10 sm:pb-10 sm:pt-9 lg:min-h-[600px] lg:px-14">
+            <motion.svg
+              aria-hidden
+              viewBox="0 0 1200 700"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+              initial={{ opacity: 0, x: 80 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1.1, ease: ease.out, delay: 0.25 }}
+            >
+              <path d="M560,700 C720,640 820,450 950,330 C1050,240 1120,200 1200,185 L1200,700 Z" fill="white" />
+              <path d="M500,700 C680,620 780,410 920,290 C1030,195 1110,150 1200,135" fill="none" stroke="white" strokeOpacity="0.55" strokeWidth="2" />
+            </motion.svg>
+            <motion.svg
+              aria-hidden
+              viewBox="0 0 400 240"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[240px] w-full lg:hidden"
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, ease: ease.out, delay: 0.25 }}
+            >
+              <path d="M0,240 L0,190 C130,200 260,140 400,30 L400,240 Z" fill="white" />
+            </motion.svg>
 
-          <div className="mt-5 grid gap-8 xl:grid-cols-[minmax(0,1fr)_440px] xl:items-end xl:gap-16">
-            <h1 className="max-w-5xl text-[40px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-[64px] lg:text-[80px]">
-              {HEADLINE.map((line, i) => (
-                <MaskedLine key={line} delay={0.08 + i * 0.12}>
-                  {line}
+            <div className="relative flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.1em]">
+              <span>Level Up at 18</span>
+              <span className="hidden sm:inline">Interactive prototype</span>
+            </div>
+
+            <h1
+              aria-label="First step. A safe, paid first step into work for young Pakistanis."
+              className="relative mt-6 font-display uppercase leading-[0.86] tracking-[0.005em] text-[112px] sm:mt-8 sm:text-[150px] lg:text-[210px]"
+            >
+              <span aria-hidden className="flex flex-col sm:flex-row sm:gap-[0.18em]">
+                <MaskedLine delay={0.1}>
+                  <span className="text-accent">First</span>
                 </MaskedLine>
-              ))}
+                <MaskedLine delay={0.22}>Step</MaskedLine>
+              </span>
             </h1>
 
             <motion.div
               initial="hidden"
               animate="show"
               variants={staggerChildren(0.08, afterHeadline)}
-              className="max-w-xl xl:pb-3"
+              className="relative mt-6 grid gap-8 lg:mt-4 lg:grid-cols-[minmax(0,520px)_1fr] lg:items-end"
             >
-              <motion.p variants={fadeUp} className="text-[17px] leading-relaxed text-muted">
-                One place for 18 and 19 year olds, especially young women, to build skills, take on vetted paid
-                projects, get commute support, and keep their earnings in their own name.
-              </motion.p>
-              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap items-center gap-3">
-                <Button size="lg" onClick={enterYouth} trailingIcon={<ArrowRight className="h-4 w-4" />}>
-                  Open the youth app
-                </Button>
-                <Button size="lg" variant="secondary" onClick={enterAdmin}>
-                  Organisation dashboard
-                </Button>
-              </motion.div>
-              <motion.p variants={fadeUp} className="mt-4 text-[13px] text-faint">
-                No sign-in. Sample data, saved in this browser.
-              </motion.p>
+              <div>
+                <motion.p variants={fadeUp} className="text-[19px] font-semibold leading-snug sm:text-[22px]">
+                  A safe, paid first step into work for young Pakistanis.
+                </motion.p>
+                <motion.p variants={fadeUp} className="mt-3 max-w-md text-[15px] font-medium leading-relaxed text-ink/75">
+                  Build skills, take vetted paid projects, get commute support and keep earnings in your own name.
+                </motion.p>
+                <motion.div variants={fadeUp} className="mt-6 flex flex-wrap items-center gap-3">
+                  <Button size="lg" onClick={enterAdmin}>
+                    Organisation dashboard
+                  </Button>
+                  <span className="text-[13px] font-medium text-ink/60">No sign-in · sample data</span>
+                </motion.div>
+                <motion.dl variants={fadeUp} className="mt-8 grid max-w-md grid-cols-3 gap-4 text-[12px] font-semibold uppercase leading-tight tracking-[0.06em]">
+                  <div>
+                    <dt>100 youth</dt>
+                    <dd className="text-ink/60">Aged 18–19</dd>
+                  </div>
+                  <div>
+                    <dt>Karachi</dt>
+                    <dd className="text-ink/60">90-day pilot</dd>
+                  </div>
+                  <div>
+                    <dt>60%+ women</dt>
+                    <dd className="text-ink/60">Inclusion target</dd>
+                  </div>
+                </motion.dl>
+              </div>
+
+              <div className="relative flex justify-end">
+                <motion.button
+                  type="button"
+                  aria-label="Open the app"
+                  onClick={enterYouth}
+                  initial={{ scale: 0, rotate: -20 }}
+                  animate={{ scale: 1, rotate: -6 }}
+                  whileHover={{ scale: 1.06, rotate: 0 }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={{ ...spring.smooth, delay: afterHeadline }}
+                  className="flex h-40 w-40 flex-col items-center justify-center rounded-full bg-accent font-display text-[28px] uppercase leading-[0.95] text-ink shadow-card sm:h-48 sm:w-48 sm:text-[34px]"
+                >
+                  Open
+                  <span>the app</span>
+                  <ArrowRight className="mt-2 h-6 w-6" strokeWidth={2.5} />
+                </motion.button>
+              </div>
             </motion.div>
           </div>
         </section>

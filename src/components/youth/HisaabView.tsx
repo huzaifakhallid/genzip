@@ -110,7 +110,7 @@ export function HisaabView() {
               key={b.key}
               label={
                 <span className="inline-flex items-center gap-2">
-                  <span className={`h-2 w-2 rounded-full ${BUCKET_COLOURS[b.key]}`} />
+                  <span className={`h-2.5 w-2.5 rounded-full ring-2 ring-ink/80 ${BUCKET_COLOURS[b.key]}`} />
                   {b.label} · <span className="tabular">{b.pct}%</span>
                 </span>
               }

@@ -102,7 +102,7 @@ export function YouthHomeView() {
             : 'Keep swapping skills in Hunar to unlock more paid projects.'
         }
         aside={
-          <div className="w-full rounded-xl bg-white/[0.05] p-4 ring-1 ring-white/10 sm:p-5 lg:w-[340px]">
+          <div className="w-full lg:w-[320px]">
             <div className="flex items-center justify-between text-[13px] text-on-navy">
               <span>Wallet balance</span>
               <LinkButton inverse onClick={() => setYouthTab('hisaab')}>

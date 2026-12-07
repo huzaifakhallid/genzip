@@ -2,30 +2,31 @@
 
 /*
  * Design tokens: "calm utility".
- * Glacier-blue background and borders, deep navy for text and primary
- * actions, and a touch of lemon as the single accent, used sparingly.
+ * Glacier blue as big colour blocks (header bands, hero), deep navy for
+ * text, primary actions and the sidebar, lemon for the loudest moments.
+ * Palette: glacier #62A7EA, navy #0C1B48, lemon #F2EA1E.
  * Green and red are reserved for money and status. Every colour, font and
  * shadow in the app comes from here as a Tailwind utility (bg-paper,
  * text-muted, border-line, shadow-float, ...).
  */
 @theme {
-  --color-paper: #EEF4F8;        /* page background: pale glacier */
+  --color-paper: #EEF5FD;        /* page background: a whisper of glacier */
   --color-surface: #FFFFFF;      /* panels, inputs */
-  --color-subtle: #E2ECF3;       /* hover fills, tracks, quiet tags */
-  --color-line: #D6E2EB;         /* hairline borders and dividers */
-  --color-line-strong: #B5CCDD;  /* input borders, glacier-blue data */
+  --color-subtle: #E1EDFA;       /* hover fills, tracks, quiet tags */
+  --color-line: #D3E3F4;         /* hairline borders and dividers */
+  --color-line-strong: #AFCBEA;  /* input borders */
 
-  --color-ink: #0F2340;          /* navy: primary text, primary buttons */
-  --color-muted: #4D6079;        /* secondary text */
-  --color-faint: #8597AB;        /* tertiary text, placeholders */
+  --color-ink: #0C1B48;          /* navy: text, primary buttons, sidebar */
+  --color-muted: #47557D;        /* secondary text */
+  --color-faint: #8592B3;        /* tertiary text, placeholders */
 
-  --color-navy-raised: #1D3657;   /* raised surfaces on navy (active nav item) */
-  --color-on-navy: #A9BDD3;      /* secondary text on navy */
-  --color-glacier: #9CC2DC;      /* glacier blue: data and decoration */
-  --color-glacier-soft: #D8E8F3;
+  --color-navy-raised: #1A2B5E;  /* raised surfaces on navy (active nav item) */
+  --color-on-navy: #A8B6DA;      /* secondary text on navy */
+  --color-glacier: #62A7EA;      /* glacier blue: header bands, big colour blocks */
+  --color-glacier-soft: #DCEBFB;
 
-  --color-accent: #F3DD3C;       /* lemon: the GenZip signature, used sparingly */
-  --color-accent-soft: #FBF5CC;
+  --color-accent: #F2EA1E;       /* lemon: the GenZip signature */
+  --color-accent-soft: #FBF8C4;
 
   --color-positive: #17724F;     /* money in, success, eligible */
   --color-positive-soft: #E0F1EA;
@@ -34,10 +35,12 @@
 
   --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-urdu: 'Noto Nastaliq Urdu', serif;
+  /* Heavy condensed display face for page titles and posters. */
+  --font-display: 'Anton', 'Arial Narrow', Impact, sans-serif;
 
-  --shadow-float: 0 1px 2px rgb(15 35 64 / 0.06), 0 12px 32px -8px rgb(15 35 64 / 0.2);
-  --shadow-card: 0 1px 2px rgb(15 35 64 / 0.05), 0 10px 28px -14px rgb(15 35 64 / 0.22);
-  --shadow-raise: 0 1px 2px rgb(15 35 64 / 0.07);
+  --shadow-float: 0 1px 2px rgb(12 27 72 / 0.06), 0 12px 32px -8px rgb(12 27 72 / 0.2);
+  --shadow-card: 0 1px 2px rgb(12 27 72 / 0.05), 0 10px 28px -14px rgb(12 27 72 / 0.22);
+  --shadow-raise: 0 1px 2px rgb(12 27 72 / 0.07);
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }

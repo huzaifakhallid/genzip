@@ -1,33 +1,36 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import type { LucideIcon } from 'lucide-react';
-import { fadeUp, staggerChildren } from '../../lib/motion';
+import { ease, fadeUp, staggerChildren } from '../../lib/motion';
 import { cx } from './cx';
 import { Urdu } from './Layout';
 
-/** Thin concentric arcs in the band's corner: texture without a gradient. */
-function BandPattern() {
+/** White swoosh across the band's lower right, as on a poster. */
+function Swoosh() {
   return (
-    <svg
+    <motion.svg
       aria-hidden
-      viewBox="0 0 400 400"
-      className="pointer-events-none absolute -right-24 -top-28 h-[420px] w-[420px] text-glacier opacity-[0.14]"
+      viewBox="0 0 1000 400"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+      initial={{ opacity: 0, x: 60 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.9, ease: ease.out, delay: 0.1 }}
     >
-      {[60, 100, 140, 180, 220].map((r) => (
-        <circle key={r} cx="200" cy="200" r={r} fill="none" stroke="currentColor" strokeWidth="1" />
-      ))}
-    </svg>
+      <path d="M600,0 C700,70 800,170 1000,215 L1000,0 Z" fill="white" fillOpacity="0.92" />
+      <path d="M540,0 C650,90 770,215 1000,265" fill="none" stroke="white" strokeOpacity="0.45" strokeWidth="2" />
+    </motion.svg>
   );
 }
 
 interface PageHeroProps {
-  /** Small lemon label above the title, e.g. "Module 02". */
+  /** Lemon pill above the title, e.g. "Module 02". */
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
   urdu?: string;
   description?: React.ReactNode;
   actions?: React.ReactNode;
-  /** Right side of the band: a key number, chart or ring. */
+  /** Right side of the band, shown on a navy card: a key number, chart or ring. */
   aside?: React.ReactNode;
   /** Bottom of the band: usually a row of HeroStats. */
   children?: React.ReactNode;
@@ -35,30 +38,40 @@ interface PageHeroProps {
   overlap?: React.ReactNode;
 }
 
-/** Navy header band that opens every page. */
+/** Glacier-blue header band that opens every page. */
 export function PageHero({ eyebrow, title, urdu, description, actions, aside, children, overlap }: PageHeroProps) {
   return (
     <motion.div variants={fadeUp}>
       <div
         className={cx(
-          'relative overflow-hidden rounded-2xl bg-ink px-5 pt-6 text-white sm:px-8 sm:pt-8',
+          'relative overflow-hidden rounded-3xl bg-glacier px-5 pt-6 text-ink sm:px-8 sm:pt-8',
           overlap ? 'pb-20 sm:pb-24' : 'pb-6 sm:pb-8'
         )}
       >
-        <BandPattern />
-        <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+        <Swoosh />
+        <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="min-w-0 max-w-2xl">
-            {eyebrow && <div className="mb-3 text-[12px] font-medium tracking-wide text-accent">{eyebrow}</div>}
-            <div className="flex flex-wrap items-baseline gap-x-3">
-              <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] sm:text-[34px]">{title}</h1>
-              {urdu && <Urdu className="text-xl text-glacier">{urdu}</Urdu>}
+            {eyebrow && (
+              <div className="mb-4 inline-flex rounded-full bg-accent px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink">
+                {eyebrow}
+              </div>
+            )}
+            <div className="flex flex-wrap items-end gap-x-4">
+              <h1 className="font-display text-[44px] uppercase leading-[0.95] tracking-[0.005em] sm:text-[60px]">
+                {title}
+              </h1>
+              {urdu && <Urdu className="text-2xl text-ink/60">{urdu}</Urdu>}
             </div>
             {description && (
-              <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-on-navy sm:line-clamp-none sm:text-[15px]">{description}</p>
+              <p className="mt-3 line-clamp-2 max-w-xl text-[14px] font-medium leading-relaxed text-ink/80 sm:line-clamp-none sm:text-[15px]">
+                {description}
+              </p>
             )}
             {actions && <div className="mt-5 flex flex-wrap gap-2">{actions}</div>}
           </div>
-          {aside && <div className="min-w-0">{aside}</div>}
+          {aside && (
+            <div className="min-w-0 rounded-2xl bg-ink p-4 text-white shadow-card sm:p-5">{aside}</div>
+          )}
         </div>
         {children && <div className="relative mt-7">{children}</div>}
       </div>
@@ -79,7 +92,7 @@ export function PageHero({ eyebrow, title, urdu, description, actions, aside, ch
 /** Row of numbers inside the band, separated by hairlines. */
 export function HeroStats({ children }: { children: React.ReactNode }) {
   return (
-    <dl className="grid grid-cols-2 gap-y-4 border-t border-white/10 pt-5 sm:flex sm:gap-0 sm:divide-x sm:divide-white/10">
+    <dl className="grid grid-cols-2 gap-y-4 border-t border-ink/15 pt-5 sm:flex sm:gap-0 sm:divide-x sm:divide-ink/15">
       {children}
     </dl>
   );
@@ -88,9 +101,9 @@ export function HeroStats({ children }: { children: React.ReactNode }) {
 export function HeroStat({ label, value, sub }: { label: React.ReactNode; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <div className="min-w-0 sm:flex-1 sm:px-6 sm:first:pl-0">
-      <dt className="text-[12px] text-on-navy">{label}</dt>
+      <dt className="text-[12px] font-medium text-ink/70">{label}</dt>
       <dd className="tabular mt-1 text-xl font-semibold tracking-[-0.02em]">{value}</dd>
-      {sub && <dd className="mt-0.5 text-[12px] text-on-navy/80">{sub}</dd>}
+      {sub && <dd className="mt-0.5 text-[12px] text-ink/60">{sub}</dd>}
     </div>
   );
 }
