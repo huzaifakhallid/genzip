@@ -1,34 +1,30 @@
 @import "tailwindcss";
 
-:root {
-  --gz-purple: #5932D5;
-  --gz-lavender: #B9A2F4;
-  --gz-yellow: #F9D84F;
-  --gz-plum: #211936;
-  --gz-bg: #F5F2FC;
-  --gz-white: #FFFFFF;
+/*
+ * Design tokens. Every colour and font in the app comes from here, as Tailwind
+ * utilities (bg-primary, text-ink/70, border-primary-soft/40, font-display, ...).
+ * Change a value here to restyle the whole app.
+ */
+@theme {
+  --color-primary: #5932D5;      /* brand purple: actions, links, highlights */
+  --color-primary-soft: #B9A2F4; /* lavender: borders, muted text on dark */
+  --color-accent: #F9D84F;       /* yellow: badges, emphasis */
+  --color-ink: #211936;          /* plum: body text, dark surfaces */
+  --color-ink-soft: #34216B;     /* mid-point in dark gradients */
+  --color-canvas: #F5F2FC;       /* page background, subtle fills */
+
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 }
 
 @layer base {
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #F5F2FC;
-    color: #211936;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
   }
-}
-
-/* Custom subtle scrollbar for mobile preview frame */
-.phone-scroll::-webkit-scrollbar {
-  width: 5px;
-}
-.phone-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-.phone-scroll::-webkit-scrollbar-thumb {
-  background: rgba(89, 50, 213, 0.3);
-  border-radius: 9999px;
 }

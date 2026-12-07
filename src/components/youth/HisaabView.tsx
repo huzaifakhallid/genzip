@@ -1,15 +1,51 @@
 import React, { useState } from 'react';
-import {
-  ArrowDownLeft,
-  Bus,
-  Info,
-  PiggyBank,
-  PlusCircle,
-  ShieldCheck,
-  ShoppingBag,
-  Wallet,
-} from 'lucide-react';
+import { ArrowDownLeft, Bus, PiggyBank, PlusCircle, ShoppingBag, Wallet } from 'lucide-react';
 import { useGenZip } from '../../context/GenZipContext';
+import {
+  Badge,
+  BadgeTone,
+  Button,
+  Card,
+  CardHeader,
+  HeroAside,
+  HeroStat,
+  Notice,
+  PageHero,
+  RangeInput,
+  TextButton,
+} from '../ui';
+
+interface BucketCardProps {
+  icon: React.ReactNode;
+  label: string;
+  pctLabel: string;
+  pctTone: BadgeTone;
+  amountPkr: number;
+  highlight?: boolean;
+  children: React.ReactNode;
+}
+
+/** One of the three Spend / Save / Transport balance cards. */
+function BucketCard({ icon, label, pctLabel, pctTone, amountPkr, highlight, children }: BucketCardProps) {
+  return (
+    <Card>
+      <div className="flex items-center justify-between">
+        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
+          {icon} {label}
+        </span>
+        <Badge tone={pctTone} size="md">
+          {pctLabel}
+        </Badge>
+      </div>
+      <div
+        className={`mt-3 font-display text-2xl font-extrabold ${highlight ? 'text-primary' : 'text-ink'}`}
+      >
+        PKR {amountPkr.toLocaleString()}
+      </div>
+      <p className="mt-1 text-xs text-ink/70">{children}</p>
+    </Card>
+  );
+}
 
 export function HisaabView() {
   const { youth, wallet, updateWalletAllocation, simulateWalletPayout } = useGenZip();
@@ -53,260 +89,196 @@ export function HisaabView() {
 
   return (
     <div className="space-y-6">
-      {/* Fintech Wallet Hero */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#211936] via-[#34216B] to-[#5932D5] p-6 text-white shadow-lg">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F9D84F] px-3 py-1 text-xs font-bold text-[#211936]">
-              Module 5 · Hisaab · Simulated Youth Wallet
-            </span>
-            <h2 className="mt-2 font-display text-2xl font-extrabold">
-              Your money. Your control.
-            </h2>
-            <p className="mt-1 text-sm text-[#B9A2F4]">
-              Own-name wallet for <strong>{youth.fullName}</strong> · Independent personal earnings management.
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-white/10 px-5 py-3 text-right ring-1 ring-[#B9A2F4]/30">
-            <div className="text-[11px] uppercase tracking-wider text-[#B9A2F4]">
-              Total Wallet Balance
-            </div>
-            <div className="font-display text-3xl font-extrabold text-[#F9D84F]">
-              PKR {totalWalletBalance.toLocaleString()}
-            </div>
-          </div>
-        </div>
-
-        {/* Summary Metrics */}
+      <PageHero
+        tone="deep"
+        eyebrow="Module 5 · Hisaab · Simulated Youth Wallet"
+        title="Your money. Your control."
+        description={
+          <>
+            Own-name wallet for <strong>{youth.fullName}</strong> · Independent personal earnings management.
+          </>
+        }
+        aside={
+          <HeroAside
+            size="lg"
+            label="Total Wallet Balance"
+            value={`PKR ${totalWalletBalance.toLocaleString()}`}
+          />
+        }
+      >
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
-            <div className="text-[11px] text-[#B9A2F4]">Total Project Earnings</div>
-            <div className="mt-0.5 font-display text-lg font-extrabold text-white">
-              PKR {wallet.totalEarningsPkr.toLocaleString()}
-            </div>
-          </div>
-          <div className="rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
-            <div className="text-[11px] text-[#B9A2F4]">Monthly Income (Dec)</div>
-            <div className="mt-0.5 font-display text-lg font-extrabold text-white">
-              PKR {totalWalletBalance.toLocaleString()}
-            </div>
-          </div>
-          <div className="rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
-            <div className="text-[11px] text-[#B9A2F4]">Transport Allowance</div>
-            <div className="mt-0.5 font-display text-lg font-extrabold text-[#F9D84F]">
-              PKR {wallet.transportAllowanceReceivedPkr.toLocaleString()}
-            </div>
-          </div>
-          <div className="rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
-            <div className="text-[11px] text-[#B9A2F4]">Pending Payments</div>
-            <div className="mt-0.5 font-display text-lg font-extrabold text-white">
-              PKR {wallet.pendingPaymentsPkr.toLocaleString()}
-            </div>
-          </div>
+          <HeroStat
+            size="md"
+            label="Total Project Earnings"
+            value={`PKR ${wallet.totalEarningsPkr.toLocaleString()}`}
+          />
+          <HeroStat
+            size="md"
+            label="Monthly Income (Dec)"
+            value={`PKR ${totalWalletBalance.toLocaleString()}`}
+          />
+          <HeroStat
+            size="md"
+            highlight
+            label="Transport Allowance"
+            value={`PKR ${wallet.transportAllowanceReceivedPkr.toLocaleString()}`}
+          />
+          <HeroStat
+            size="md"
+            label="Pending Payments"
+            value={`PKR ${wallet.pendingPaymentsPkr.toLocaleString()}`}
+          />
         </div>
-      </div>
+      </PageHero>
 
       {/* Three Wallet Categories: SPEND / SAVE / TRANSPORT */}
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-[#B9A2F4]/40 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#5932D5]">
-              <ShoppingBag className="h-4 w-4" /> 1. SPEND
-            </span>
-            <span className="rounded-full bg-[#F5F2FC] px-2.5 py-0.5 text-xs font-bold text-[#211936]">
-              {spendPct}%
-            </span>
-          </div>
-          <div className="mt-3 font-display text-2xl font-extrabold text-[#211936]">
-            PKR {spendBalance.toLocaleString()}
-          </div>
-          <p className="mt-1 text-xs text-[#211936]/70">
-            Available for everyday personal and household expenses.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-[#B9A2F4]/40 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#5932D5]">
-              <PiggyBank className="h-4 w-4" /> 2. SAVE
-            </span>
-            <span className="rounded-full bg-[#F9D84F] px-2.5 py-0.5 text-xs font-bold text-[#211936]">
-              {savePct}%
-            </span>
-          </div>
-          <div className="mt-3 font-display text-2xl font-extrabold text-[#211936]">
-            PKR {saveBalance.toLocaleString()}
-          </div>
-          <p className="mt-1 text-xs text-[#211936]/70">
-            Reserved for personal savings goals and future courses.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-[#B9A2F4]/40 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#5932D5]">
-              <Bus className="h-4 w-4" /> 3. TRANSPORT
-            </span>
-            <span className="rounded-full bg-[#B9A2F4]/40 px-2.5 py-0.5 text-xs font-bold text-[#211936]">
-              {transportPct}% + Safar
-            </span>
-          </div>
-          <div className="mt-3 font-display text-2xl font-extrabold text-[#5932D5]">
-            PKR {transportBalance.toLocaleString()}
-          </div>
-          <p className="mt-1 text-xs text-[#211936]/70">
-            Dedicated commuting reserve (includes PKR {wallet.transportAllowanceReceivedPkr.toLocaleString()} Safar support).
-          </p>
-        </div>
+        <BucketCard
+          icon={<ShoppingBag className="h-4 w-4" />}
+          label="1. SPEND"
+          pctLabel={`${spendPct}%`}
+          pctTone="neutral"
+          amountPkr={spendBalance}
+        >
+          Available for everyday personal and household expenses.
+        </BucketCard>
+        <BucketCard
+          icon={<PiggyBank className="h-4 w-4" />}
+          label="2. SAVE"
+          pctLabel={`${savePct}%`}
+          pctTone="accent"
+          amountPkr={saveBalance}
+        >
+          Reserved for personal savings goals and future courses.
+        </BucketCard>
+        <BucketCard
+          icon={<Bus className="h-4 w-4" />}
+          label="3. TRANSPORT"
+          pctLabel={`${transportPct}% + Safar`}
+          pctTone="soft"
+          amountPkr={transportBalance}
+          highlight
+        >
+          Dedicated commuting reserve (includes PKR {wallet.transportAllowanceReceivedPkr.toLocaleString()} Safar support).
+        </BucketCard>
       </div>
 
       {/* Dynamic Allocation Adjuster + Simulated Payout Demo Controls */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="space-y-4 rounded-2xl border border-[#B9A2F4]/40 bg-white p-5 shadow-sm lg:col-span-5">
-          <div className="flex items-center justify-between">
-            <h3 className="font-display text-base font-bold text-[#211936]">
-              Adjust Allocation Splits
-            </h3>
-            <button
-              onClick={resetExampleSplit}
-              className="text-xs font-bold text-[#5932D5] hover:underline"
-            >
-              Reset 50 / 30 / 20
-            </button>
-          </div>
-          <p className="text-xs text-[#211936]/70">
+        <Card className="space-y-4 lg:col-span-5">
+          <CardHeader
+            title="Adjust Allocation Splits"
+            action={<TextButton onClick={resetExampleSplit}>Reset 50 / 30 / 20</TextButton>}
+          />
+          <p className="text-xs text-ink/70">
             Drag sliders to dynamically adjust Spend, Save, and Transport balances. On a PKR 12,400 payout, 50/30/20 allocates PKR 6,200 / 3,720 / 2,480.
           </p>
 
           <div className="space-y-3 pt-1 text-xs">
             <label className="block">
-              <div className="flex justify-between font-bold text-[#211936]">
+              <div className="flex justify-between font-bold text-ink">
                 <span>Spend Allocation</span>
-                <span className="text-[#5932D5]">{spendPct}%</span>
+                <span className="text-primary">{spendPct}%</span>
               </div>
-              <input
-                type="range"
+              <RangeInput
                 min={10}
                 max={80}
                 value={spendPct}
                 onChange={(e) => handleSpendChange(Number(e.target.value))}
-                className="mt-1.5 w-full accent-[#5932D5]"
+                className="mt-1.5"
               />
             </label>
 
             <label className="block">
-              <div className="flex justify-between font-bold text-[#211936]">
+              <div className="flex justify-between font-bold text-ink">
                 <span>Save Allocation</span>
-                <span className="text-[#5932D5]">{savePct}%</span>
+                <span className="text-primary">{savePct}%</span>
               </div>
-              <input
-                type="range"
+              <RangeInput
                 min={5}
                 max={Math.max(5, 100 - spendPct)}
                 value={savePct}
                 onChange={(e) => handleSaveChange(Number(e.target.value))}
-                className="mt-1.5 w-full accent-[#5932D5]"
+                className="mt-1.5"
               />
             </label>
 
-            <div className="flex justify-between rounded-xl bg-[#F5F2FC] px-3 py-2 font-bold text-[#211936]">
+            <div className="flex justify-between rounded-xl bg-canvas px-3 py-2 font-bold text-ink">
               <span>Transport Allocation (Auto-remainder)</span>
-              <span className="text-[#5932D5]">{transportPct}%</span>
+              <span className="text-primary">{transportPct}%</span>
             </div>
           </div>
 
           {/* Demo Simulator Buttons */}
-          <div className="border-t border-[#B9A2F4]/30 pt-4">
-            <div className="mb-2 text-xs font-bold text-[#211936]">
-              Demo Payout Simulator
-            </div>
+          <div className="border-t border-primary-soft/30 pt-4">
+            <div className="mb-2 text-xs font-bold text-ink">Demo Payout Simulator</div>
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
+                icon={<PlusCircle className="h-3.5 w-3.5" />}
                 onClick={() =>
-                  simulateWalletPayout(
-                    'Simulated Project Payout (4 Weeks)',
-                    12400,
-                    'Project Payment'
-                  )
+                  simulateWalletPayout('Simulated Project Payout (4 Weeks)', 12400, 'Project Payment')
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#5932D5] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#211936]"
               >
-                <PlusCircle className="h-3.5 w-3.5" />
                 Simulate +PKR 12,400 Project Pay
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="accent"
+                icon={<Bus className="h-3.5 w-3.5" />}
                 onClick={() =>
-                  simulateWalletPayout(
-                    'Simulated Safar Office-Day Allowance',
-                    400,
-                    'Transport Allowance'
-                  )
+                  simulateWalletPayout('Simulated Safar Office-Day Allowance', 400, 'Transport Allowance')
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#F9D84F] px-3.5 py-2 text-xs font-bold text-[#211936] hover:bg-[#B9A2F4]"
               >
-                <Bus className="h-3.5 w-3.5" />
                 +PKR 400 Safar
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Transaction History */}
-        <div className="rounded-2xl border border-[#B9A2F4]/40 bg-white p-5 shadow-sm lg:col-span-7">
-          <div className="flex items-center justify-between">
-            <h3 className="font-display text-base font-bold text-[#211936]">
-              Transaction History
-            </h3>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F2FC] px-2.5 py-0.5 text-[11px] font-semibold text-[#5932D5]">
-              <Wallet className="h-3 w-3" /> {wallet.transactions.length} Records
-            </span>
-          </div>
+        <Card className="lg:col-span-7">
+          <CardHeader
+            title="Transaction History"
+            action={
+              <Badge tone="brand" icon={<Wallet className="h-3 w-3" />}>
+                {wallet.transactions.length} Records
+              </Badge>
+            }
+          />
 
           <div className="mt-3 max-h-[340px] space-y-2.5 overflow-y-auto pr-1">
             {wallet.transactions.map((tx) => (
               <div
                 key={tx.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B9A2F4]/30 bg-[#F5F2FC] px-4 py-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary-soft/30 bg-canvas px-4 py-3 text-xs"
               >
                 <div className="flex items-start gap-2.5">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#5932D5]">
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-primary">
                     <ArrowDownLeft className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="font-bold text-[#211936]">{tx.title}</div>
-                    <div className="text-[#211936]/70">
+                    <div className="font-bold text-ink">{tx.title}</div>
+                    <div className="text-ink/70">
                       {tx.date} · {tx.type} · {tx.note}
                     </div>
                   </div>
                 </div>
 
                 <div className="text-right">
-                  <div className="font-display text-sm font-extrabold text-[#5932D5]">
+                  <div className="font-display text-sm font-extrabold text-primary">
                     +PKR {tx.amountPkr.toLocaleString()}
                   </div>
-                  <span
-                    className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      tx.status === 'Completed'
-                        ? 'bg-[#211936] text-[#F9D84F]'
-                        : 'bg-[#F9D84F] text-[#211936]'
-                    }`}
-                  >
+                  <Badge size="xs" tone={tx.status === 'Completed' ? 'ink' : 'accent'}>
                     {tx.status}
-                  </span>
+                  </Badge>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Explicit MVP Integration Disclaimer */}
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#B9A2F4]/40 bg-[#F5F2FC] p-3 text-xs text-[#211936]/80">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#5932D5]" />
-            <span>
-              <strong>MVP Simulation Notice:</strong> Hisaab is a simulated wallet for demonstration purposes. No real bank or payment gateway is connected; <strong>JazzCash</strong> wallet disbursement is proposed as a potential future integration in the full product roadmap.
-            </span>
-          </div>
-        </div>
+          <Notice className="mt-4">
+            <strong>MVP Simulation Notice:</strong> Hisaab is a simulated wallet for demonstration purposes. No real bank or payment gateway is connected; <strong>JazzCash</strong> wallet disbursement is proposed as a potential future integration in the full product roadmap.
+          </Notice>
+        </Card>
       </div>
     </div>
   );

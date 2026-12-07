@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Bell,
-  Briefcase,
   Building2,
   Bus,
   CheckCircle2,
@@ -24,6 +23,7 @@ import { HisaabView } from './components/youth/HisaabView';
 import { ProfileSettingsView } from './components/youth/ProfileSettingsView';
 import { AdminDashboardView } from './components/admin/AdminDashboardView';
 import { YouthTab } from './types/genzip';
+import { Badge, BrandMark, cx } from './components/ui';
 
 function GenZipShell() {
   const {
@@ -53,6 +53,8 @@ function GenZipShell() {
     { id: 'journey', label: 'My Journey', icon: TrendingUp },
     { id: 'hisaab', label: 'Hisaab', icon: Wallet },
   ];
+  // Desktop has room for Safar too; on mobile it is reached from Home.
+  const desktopNavItems = [...bottomNavItems, { id: 'safar' as const, label: 'Safar', icon: Bus }];
 
   const renderYouthPage = () => {
     switch (youthTab) {
@@ -74,9 +76,9 @@ function GenZipShell() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F2FC] pb-24 text-[#211936] md:pb-10">
+    <div className="min-h-screen bg-canvas pb-24 text-ink md:pb-10">
       {/* Persistent Top Application Bar */}
-      <header className="sticky top-0 z-40 border-b border-[#B9A2F4]/40 bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-primary-soft/40 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           {/* Brand */}
           <button
@@ -84,19 +86,17 @@ function GenZipShell() {
             className="flex items-center gap-3 text-left"
             title="Return to Demo Welcome Screen"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#5932D5] to-[#211936] font-display text-lg font-extrabold text-[#F9D84F] shadow-sm">
-              GZ
-            </div>
+            <BrandMark />
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-display text-lg font-extrabold tracking-tight text-[#211936]">
+                <span className="font-display text-lg font-extrabold tracking-tight text-ink">
                   GenZip
                 </span>
-                <span className="rounded-full bg-[#F9D84F] px-2.5 py-0.5 text-[10px] font-bold text-[#211936]">
+                <Badge size="xs">
                   Level Up at 18
-                </span>
+                </Badge>
               </div>
-              <p className="text-[11px] font-medium text-[#211936]/65">
+              <p className="text-[11px] font-medium text-ink/65">
                 JazzWorld × FAST-NUCES · Demo Mode
               </p>
             </div>
@@ -104,49 +104,38 @@ function GenZipShell() {
 
           {/* Desktop Navigation Links for Youth */}
           {mode === 'youth' && (
-            <nav className="hidden items-center gap-1 rounded-xl bg-[#F5F2FC] p-1 md:flex">
-              {bottomNavItems.map((item) => {
+            <nav className="hidden items-center gap-1 rounded-xl bg-canvas p-1 md:flex">
+              {desktopNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = youthTab === item.id;
                 return (
                   <button
                     key={item.id}
                     onClick={() => setYouthTab(item.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                      active
-                        ? 'bg-[#5932D5] text-white shadow-xs'
-                        : 'text-[#211936]/75 hover:text-[#211936]'
-                    }`}
+                    aria-current={active ? 'page' : undefined}
+                    className={cx(
+                      'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition',
+                      active ? 'bg-primary text-white shadow-xs' : 'text-ink/75 hover:text-ink'
+                    )}
                   >
                     <Icon className="h-3.5 w-3.5" />
                     <span>{item.label}</span>
                   </button>
                 );
               })}
-              <button
-                onClick={() => setYouthTab('safar')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                  youthTab === 'safar'
-                    ? 'bg-[#5932D5] text-white shadow-xs'
-                    : 'text-[#211936]/75 hover:text-[#211936]'
-                }`}
-              >
-                <Bus className="h-3.5 w-3.5" />
-                <span>Safar</span>
-              </button>
             </nav>
           )}
 
           {/* Right Controls: Experience Switcher + Notifications + Profile + Reset */}
           <div className="flex items-center gap-2">
             {/* Experience Switcher */}
-            <div className="flex items-center rounded-xl bg-[#F5F2FC] p-1 ring-1 ring-[#B9A2F4]/40">
+            <div className="flex items-center rounded-xl bg-canvas p-1 ring-1 ring-primary-soft/40">
               <button
                 onClick={() => setMode('youth')}
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                   mode === 'youth'
-                    ? 'bg-[#5932D5] text-white'
-                    : 'text-[#211936]/70 hover:text-[#211936]'
+                    ? 'bg-primary text-white'
+                    : 'text-ink/70 hover:text-ink'
                 }`}
               >
                 <User className="h-3.5 w-3.5" />
@@ -156,8 +145,8 @@ function GenZipShell() {
                 onClick={() => setMode('admin')}
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                   mode === 'admin'
-                    ? 'bg-[#211936] text-[#F9D84F]'
-                    : 'text-[#211936]/70 hover:text-[#211936]'
+                    ? 'bg-ink text-accent'
+                    : 'text-ink/70 hover:text-ink'
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
@@ -174,39 +163,39 @@ function GenZipShell() {
                     if (!notifOpen) markAllNotificationsRead();
                   }}
                   aria-label="Notifications"
-                  className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#B9A2F4]/50 bg-white text-[#211936] hover:bg-[#F5F2FC]"
+                  className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-primary-soft/50 bg-white text-ink hover:bg-canvas"
                 >
-                  <Bell className="h-4 w-4 text-[#5932D5]" />
+                  <Bell className="h-4 w-4 text-primary" />
                   {unreadCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#F9D84F] text-[10px] font-extrabold text-[#211936]">
+                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-extrabold text-ink">
                       {unreadCount}
                     </span>
                   )}
                 </button>
 
                 {notifOpen && (
-                  <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-[#B9A2F4]/50 bg-white p-4 shadow-xl">
+                  <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-primary-soft/50 bg-white p-4 shadow-xl">
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-sm font-bold text-[#211936]">
+                      <span className="font-display text-sm font-bold text-ink">
                         Notification Centre
                       </span>
                       <button
                         onClick={() => setNotifOpen(false)}
-                        className="text-xs font-semibold text-[#5932D5]"
+                        className="text-xs font-semibold text-primary"
                       >
                         Close
                       </button>
                     </div>
                     <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
                       {notifications.map((n) => (
-                        <div key={n.id} className="rounded-xl bg-[#F5F2FC] p-2.5 text-xs">
-                          <div className="flex justify-between font-bold text-[#211936]">
+                        <div key={n.id} className="rounded-xl bg-canvas p-2.5 text-xs">
+                          <div className="flex justify-between font-bold text-ink">
                             <span>{n.title}</span>
-                            <span className="text-[10px] font-normal text-[#211936]/55">
+                            <span className="text-[10px] font-normal text-ink/55">
                               {n.time}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-[#211936]/75">{n.message}</p>
+                          <p className="mt-0.5 text-ink/75">{n.message}</p>
                         </div>
                       ))}
                     </div>
@@ -222,8 +211,8 @@ function GenZipShell() {
                 title="Profile & Account Settings"
                 className={`flex h-9 w-9 items-center justify-center rounded-xl font-display text-xs font-extrabold transition ${
                   youthTab === 'profile'
-                    ? 'bg-[#5932D5] text-white ring-2 ring-[#F9D84F]'
-                    : 'bg-[#211936] text-[#F9D84F] hover:bg-[#5932D5] hover:text-white'
+                    ? 'bg-primary text-white ring-2 ring-accent'
+                    : 'bg-ink text-accent hover:bg-primary hover:text-white'
                 }`}
               >
                 {youth.avatarInitials}
@@ -234,9 +223,9 @@ function GenZipShell() {
             <button
               onClick={resetDemoData}
               title="Reset Demo Data"
-              className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#B9A2F4]/50 bg-white px-2.5 text-xs font-semibold text-[#211936] hover:bg-[#F5F2FC]"
+              className="inline-flex h-9 items-center gap-1 rounded-xl border border-primary-soft/50 bg-white px-2.5 text-xs font-semibold text-ink hover:bg-canvas"
             >
-              <RotateCcw className="h-3.5 w-3.5 text-[#5932D5]" />
+              <RotateCcw className="h-3.5 w-3.5 text-primary" />
               <span className="hidden lg:inline">Reset</span>
             </button>
           </div>
@@ -250,7 +239,7 @@ function GenZipShell() {
 
       {/* Persistent Mobile Bottom Navigation Bar (5 Tabs per Spec) */}
       {mode === 'youth' && (
-        <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#B9A2F4]/50 bg-white/95 px-1 py-1.5 backdrop-blur-md md:hidden">
+        <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-primary-soft/50 bg-white/95 px-1 py-1.5 backdrop-blur-md md:hidden">
           {bottomNavItems.map((item) => {
             const Icon = item.icon;
             const active = youthTab === item.id;
@@ -259,7 +248,7 @@ function GenZipShell() {
                 key={item.id}
                 onClick={() => setYouthTab(item.id)}
                 className={`flex flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] font-bold transition ${
-                  active ? 'text-[#5932D5]' : 'text-[#211936]/60'
+                  active ? 'text-primary' : 'text-ink/60'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -272,8 +261,8 @@ function GenZipShell() {
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-20 right-4 z-50 flex max-w-sm items-center gap-2 rounded-xl bg-[#211936] px-4 py-3 text-xs font-semibold text-white shadow-2xl ring-1 ring-[#B9A2F4]/40 md:bottom-5">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F9D84F]" />
+        <div className="fixed bottom-20 right-4 z-50 flex max-w-sm items-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs font-semibold text-white shadow-2xl ring-1 ring-primary-soft/40 md:bottom-5">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
           <span>{toastMessage}</span>
         </div>
       )}
